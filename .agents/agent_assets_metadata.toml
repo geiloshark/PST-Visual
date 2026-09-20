@@ -42,3 +42,17 @@ mtime_ms = 1789896504658
 storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:12616e72-bf84-42d5-84b4-378fa8bc49e6/d3f40286-13cf-4ac0-8f08-42ec51bea644/b78b7107-0fcf-4a67-8d57-9b0d0c34928c"
 storage_version_token = "1789896514497831"
 content_type = "image/png"
+
+[[outputs]]
+id = "ohkpeIxW_1ek7ORS_8CqQ"
+uri = "file://attached_assets/generated_images/pstom-hex-sticker-complete.png"
+type = "image"
+title = "pstom Hex Sticker — Complete Lower Edge"
+description = "Repaired sticker with a complete lower point, transparent background, tight crop, and a small safety margin to prevent clipping."
+logical_id = "2caf1192-34ec-4c6a-9594-dbcab3820e58"
+content_hash = "sha256:7fc6b5cd02f72cc399dbd6b690877828fd0fbe8e9274e5a560677d28bf4ef972"
+size = 906786
+mtime_ms = 1789896715530
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:12616e72-bf84-42d5-84b4-378fa8bc49e6/2caf1192-34ec-4c6a-9594-dbcab3820e58/df669c4b-587a-4bbd-ba6d-0b8a97d4af51"
+storage_version_token = "1789896725517396"
+content_type = "image/png"
