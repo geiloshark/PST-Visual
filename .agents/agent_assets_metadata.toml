@@ -14,3 +14,17 @@ mtime_ms = 1789895326962
 storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:12616e72-bf84-42d5-84b4-378fa8bc49e6/c8871dc9-3673-41e8-aa07-151b7bea7bfe/633a97e8-20f7-45e2-89c5-e4fd40350256"
 storage_version_token = "1789895336890029"
 content_type = "image/png"
+
+[[outputs]]
+id = "o8yDYgDDes_aGIsnIyM_i"
+uri = "file://attached_assets/generated_images/pstom-hex-sticker-padded.png"
+type = "image"
+title = "pstom Hex Sticker — Corrected Edge"
+description = "Corrected version with the full lower hex border restored and transparent padding around the complete sticker."
+logical_id = "a5ced771-0dcb-4460-b36a-c5c0d6f33d91"
+content_hash = "sha256:64abae441eca52c96abf5682134386ef765fba6ba9ce7ac709e4776372b8579e"
+size = 1103416
+mtime_ms = 1789896263890
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:12616e72-bf84-42d5-84b4-378fa8bc49e6/a5ced771-0dcb-4460-b36a-c5c0d6f33d91/0cda671d-8ca2-4c4d-93b5-fd92715603ce"
+storage_version_token = "1789896279534167"
+content_type = "image/png"
