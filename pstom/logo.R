@@ -36,6 +36,16 @@ curve <- data.frame(
 )
 curve$y <- 0.18 + 0.50 * curve$x^1.65
 
+# Layered wave crests along the lower edge, matching the original sticker.
+waves_back <- data.frame(x = seq(0, 1, length.out = 500))
+waves_back$crest <- 0.235 +
+  0.012 * sin(10 * pi * waves_back$x) +
+  0.005 * sin(20 * pi * waves_back$x)
+
+waves_front <- data.frame(x = seq(0, 1, length.out = 500))
+waves_front$crest <- 0.205 +
+  0.010 * sin(10 * pi * waves_front$x + pi / 2)
+
 ref_x <- c(0.18, 0.50, 0.82)
 refs <- data.frame(
   x = ref_x,
@@ -47,6 +57,20 @@ artwork <- ggplot() +
     "rect",
     xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf,
     fill = navy
+  ) +
+  geom_ribbon(
+    data = waves_back,
+    aes(x = x, ymin = 0.12, ymax = crest),
+    inherit.aes = FALSE,
+    fill = "#167A88",
+    colour = NA
+  ) +
+  geom_ribbon(
+    data = waves_front,
+    aes(x = x, ymin = 0.12, ymax = crest),
+    inherit.aes = FALSE,
+    fill = teal,
+    colour = NA
   ) +
   geom_hline(
     yintercept = 0.22,
@@ -124,7 +148,7 @@ hexSticker::sticker(
   spotlight = FALSE,
   url = "",
   filename = "man/figures/logo.png",
-  dpi = 600
+  dpi = 1200
 )
 
 message("Created man/figures/logo.png")
