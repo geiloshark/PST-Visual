@@ -28,3 +28,17 @@ mtime_ms = 1789896263890
 storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:12616e72-bf84-42d5-84b4-378fa8bc49e6/a5ced771-0dcb-4460-b36a-c5c0d6f33d91/0cda671d-8ca2-4c4d-93b5-fd92715603ce"
 storage_version_token = "1789896279534167"
 content_type = "image/png"
+
+[[outputs]]
+id = "ZkaZ5PZ7JgKeUmI1MSi4D"
+uri = "file://attached_assets/generated_images/pstom-hex-sticker-final.png"
+type = "image"
+title = "pstom Hex Sticker — Trimmed"
+description = "Tightly trimmed transparent sticker with the complete lower white edge preserved."
+logical_id = "d3f40286-13cf-4ac0-8f08-42ec51bea644"
+content_hash = "sha256:a14a154e81c895d83bf70296bce3dc879f1474809002ef3f07a0d926feedb46e"
+size = 895771
+mtime_ms = 1789896504658
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:12616e72-bf84-42d5-84b4-378fa8bc49e6/d3f40286-13cf-4ac0-8f08-42ec51bea644/b78b7107-0fcf-4a67-8d57-9b0d0c34928c"
+storage_version_token = "1789896514497831"
+content_type = "image/png"

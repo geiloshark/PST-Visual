@@ -1,4 +1,4 @@
-modules = ["nodejs-24", "r-4.5"]
+modules = ["nodejs-24", "r-4.5", "python-base-3.13"]
 
 [deployment]
 router = "application"
