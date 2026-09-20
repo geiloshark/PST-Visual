@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "bqlbZnsGGFeqRwMEaVNL3"
+uri = "file://attached_assets/generated_images/pstom-hex-sticker.png"
+type = "image"
+title = "pstom Hex Sticker"
+description = "Transparent high-resolution hex sticker for the pstom R package, combining a shark silhouette with population dynamics and reference-point markers."
+logical_id = "c8871dc9-3673-41e8-aa07-151b7bea7bfe"
+content_hash = "sha256:3642577736e6468a4e1f5591c4c7be91004eb5618fc8b6773154b439c2bbbdf7"
+size = 1278025
+mtime_ms = 1789895326962
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:12616e72-bf84-42d5-84b4-378fa8bc49e6/c8871dc9-3673-41e8-aa07-151b7bea7bfe/633a97e8-20f7-45e2-89c5-e4fd40350256"
+storage_version_token = "1789895336890029"
+content_type = "image/png"
