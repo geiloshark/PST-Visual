@@ -15,20 +15,42 @@ teal <- "#0D8995"
 seafoam <- "#9ED9CF"
 white <- "#FFFFFF"
 
-# Stylised shark silhouette. Coordinates are deliberately simple so the
-# artwork remains crisp when the sticker is rendered at small sizes.
-shark <- data.frame(
+# Detailed shark control outline, ordered clockwise from the nose.
+shark_control <- data.frame(
   x = c(
-    0.10, 0.19, 0.48, 0.55, 0.56, 0.60, 0.76, 0.84, 0.79,
-    0.88, 0.80, 0.84, 0.76, 0.61, 0.58, 0.55, 0.48, 0.33,
-    0.25, 0.22, 0.16
+    0.100, 0.115, 0.140, 0.175, 0.220, 0.280, 0.350, 0.420,
+    0.485, 0.525, 0.545, 0.555, 0.558, 0.560, 0.575, 0.605,
+    0.650, 0.700, 0.745, 0.775, 0.805, 0.840, 0.815, 0.790,
+    0.835, 0.875, 0.845, 0.810, 0.775, 0.740, 0.700, 0.660,
+    0.620, 0.590, 0.575, 0.555, 0.525, 0.485, 0.440, 0.395,
+    0.350, 0.315, 0.295, 0.275, 0.255, 0.235, 0.210, 0.180,
+    0.150, 0.125
   ),
   y = c(
-    0.68, 0.75, 0.76, 0.91, 0.76, 0.73, 0.69, 0.81, 0.67,
-    0.59, 0.61, 0.48, 0.59, 0.57, 0.53, 0.58, 0.57, 0.56,
-    0.43, 0.57, 0.60
+    0.680, 0.700, 0.720, 0.738, 0.750, 0.758, 0.762, 0.762,
+    0.758, 0.790, 0.850, 0.905, 0.845, 0.770, 0.752, 0.735,
+    0.720, 0.700, 0.690, 0.720, 0.770, 0.810, 0.735, 0.670,
+    0.620, 0.585, 0.590, 0.610, 0.635, 0.600, 0.585, 0.575,
+    0.565, 0.535, 0.505, 0.525, 0.555, 0.565, 0.568, 0.565,
+    0.555, 0.520, 0.475, 0.435, 0.455, 0.500, 0.545, 0.575,
+    0.605, 0.640
   )
 )
+
+# Densify each contour segment. This preserves intentional corners at the
+# fins and tail while producing a high-resolution polygon of 400+ points.
+densify_polygon <- function(points, points_per_segment = 9L) {
+  closed <- rbind(points, points[1, , drop = FALSE])
+  pieces <- lapply(seq_len(nrow(closed) - 1L), function(i) {
+    data.frame(
+      x = seq(closed$x[i], closed$x[i + 1L], length.out = points_per_segment),
+      y = seq(closed$y[i], closed$y[i + 1L], length.out = points_per_segment)
+    )
+  })
+  do.call(rbind, pieces)
+}
+
+shark <- densify_polygon(shark_control)
 
 # Population trajectory and estimated reference points.
 curve <- data.frame(
