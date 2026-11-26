@@ -34,6 +34,10 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
 	# recompile model for each sample?
 	SAFE <- ifelse(safe, TRUE, FALSE)
 	
+    # Deterministic starting estimates read only the first error row. Avoid
+    # allocating SITER identical rows when bootstrapping a stochastic fit.
+    deterministic_env <- list2env(list(NTIME = NTIME, SITER = 1L))
+
     # get seeds
     get_seeds(object, env = ENV)
     
@@ -264,8 +268,8 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
 	v <- pars_sample$v
 	b <- pars_sample$b
     
-	s <- .survivorship(s, env = ENV)
-	e <- .epsilon(env = ENV)
+s <- .survivorship(s, env = deterministic_env)
+e <- .epsilon(env = deterministic_env)
 	
     # function to estimate h_mnpl
     # given shape
@@ -286,6 +290,7 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
 	
 		# tidy up
 		rm(h1, h2, i1, i2)
+invisible(gc(verbose = FALSE))
 		
 	    # simulate stochastic
 		# survivorship
@@ -342,9 +347,14 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
 			# NECESSARY                            #
 			########################################
 			if (SAFE) {
+
+    # Nested tapes hold native allocations and reference one another through
+    # closures. Drop all four roots and collect before compiling replacements.
+    rm(h1, h2, i1, i2)
+    invisible(gc(verbose = FALSE))
 			    
-			    s <- .survivorship(s, env = ENV)
-			    e <- .epsilon(env = ENV)
+    s <- .survivorship(s, env = deterministic_env)
+    e <- .epsilon(env = deterministic_env)
 			    
     			# function to estimate h_mnpl
     			# given shape
@@ -363,6 +373,10 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
     			h_logit_init   <- h2(shape_log_init)
     			
     			if (STOCHASTIC) {
+
+        # Release deterministic bootstrap tapes before stochastic compilation.
+        rm(h1, h2, i1, i2)
+        invisible(gc(verbose = FALSE))
     			    
     			    # simulate stochastic
     			    # survivorship
@@ -408,6 +422,10 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
     
     # record harvest rates
     object@targets$harvest_rate <- h_values
+
+    # Do not wait for a later automatic collection to release final fit tapes.
+    rm(h1, h2, i1, i2)
+    invisible(gc(verbose = FALSE))
     
     # return
     return(object)

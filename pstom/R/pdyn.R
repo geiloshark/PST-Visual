@@ -25,6 +25,7 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
     # make sure harvest rate
     # function has correct
     # environment
+    harvest_environment <- environment(object@harvest_rate)
     environment(object@harvest_rate) <- ENV
     
     # check and update object with
@@ -49,13 +50,12 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
         }
     }
     
-    # setup numbers array
-    # [life-history samples, process-error samples, ages, time]
-    if (all(is.na(ages))) {
-        N <- array(dim = c(NITER, SITER, 1, NTIME))
-    } else {
-        N <- array(dim = c(NITER, SITER, NAGES, NTIME))
-    }
+    # Only ages 1+ totals are returned. Aggregate each trajectory immediately
+    # rather than retaining an age dimension for every sample and iteration.
+    # [life-history samples, process-error samples, time]
+    N <- array(NA_real_, dim = c(NITER, SITER, NTIME))
+    # Preserve the previous empty age-sum result for the unimplemented PT model.
+    if (all(is.na(ages)) || NAGES <= 1L) N[] <- 0
     
     # setup diagnostics
     # (catch)
@@ -255,7 +255,7 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
         pst <- vector("numeric", length = NTIME)
         h   <- vector("numeric", length = NTIME - 1)
         
-        proj_n         <- array(dim = c(SITER, NAGES, NTIME))
+        proj_n         <- array(NA_real_, dim = c(SITER, NTIME))
         proj_h         <- array(dim = c(SITER, NTIME - 1))
         proj_catch     <- array(dim = c(SITER, NTIME - 1))
         proj_depletion <- array(dim = c(SITER, NTIME))
@@ -462,8 +462,8 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
                 # values per-year
                 proj_h[j,]         <- h
                 proj_catch[j,]     <- apply(sweep(n, 1, sel, "*"), 2, sum)[-NTIME] * h
-                proj_depletion[j,] <- apply(n[-1,], 2, sum) / sum(k[-1])
-                proj_n[j,,]        <- n
+                proj_n[j,]         <- colSums(n[-1, , drop = FALSE])
+                proj_depletion[j,] <- proj_n[j,] / sum(k[-1])
                 proj_pst[j,]       <- pst
                 
                 # spin spinner
@@ -479,7 +479,7 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
             object@diagnostics$harvest_rate[i,,] <- proj_h
             
             # numbers
-            N[i,,,] <- proj_n
+            N[i,,] <- proj_n
             
             # pst
             object@pst$rmax[i]    <- rmax_sample
@@ -525,7 +525,11 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
     
     # assign numbers (sum of 1+ age classes)
     # [life-history samples, process error iterations, time]
-    object@.Data <- apply(N[,,-1,, drop = FALSE], c(1,2,4), sum)
+    object@.Data <- N
+
+    # The projection environment is needed only during this call. Keeping it
+    # on the returned function retains all working arrays (and object itself).
+    environment(object@harvest_rate) <- harvest_environment
     
     # return
     return(object)
