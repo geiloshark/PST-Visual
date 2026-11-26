@@ -15,7 +15,7 @@ methods::setClass(
 
 `$.mock_newton` <- function(x, name) {
   stopifnot(name == "force.update")
-  function() invisible(NULL)
+  attr(x, "refresh")
 }
 
 env <- new.env(parent = globalenv())
@@ -34,7 +34,7 @@ env$get_dim <- function(object, ref_points, env) {
   )
 }
 env$get_seeds <- function(object, env) assign("rng_seed", object@seeds, envir = env)
-env$sample <- function(x, n) x[1]
+env$sample <- function(x, n) x[sample.int(length(x), size = n)]
 env$cli_progress_step <- env$cli_progress_update <- function(...) invisible(NULL)
 env$.logit <- qlogis
 env$.ilogit <- plogis
@@ -61,21 +61,42 @@ env$MakeTape <- function(objective, parameters) {
   list(newton = function(index) {
     fn <- function(x) answer
     class(fn) <- "mock_newton"
+    attr(fn, "refresh") <- function() {
+      stopifnot(
+        identical(dim(scope$s), c(expected_rows, 10L)),
+        identical(dim(scope$e), c(expected_rows, 10L)),
+        all(is.finite(scope$s)),
+        all(is.finite(scope$e)),
+        scope$m == scope$pars_sample$m,
+        scope$v == scope$pars_sample$v,
+        scope$r == scope$pars_sample$rmax
+      )
+      if (name %in% c("obj1", "obj2")) {
+        stopifnot(all(scope$s == scope$pars_sample$s), all(scope$e == 1))
+      }
+      env$refreshes <- c(env$refreshes, name)
+      invisible(NULL)
+    }
     fn
   })
 }
-for (file in c("dot-survivorship.R", "dot-epsilon.R", "shape.R")) {
+for (file in c("dot-survivorship.R", "dot-epsilon.R")) {
   sys.source(file.path(root, "R", file), envir = env)
 }
+shape_source <- Sys.getenv("PSTOM_SHAPE_SOURCE", file.path(root, "R", "shape.R"))
+sys.source(shape_source, envir = env)
 
 for (stochastic in c(FALSE, TRUE)) {
   for (safe in c(FALSE, TRUE)) {
-    for (samples in c(1L, 3L)) {
+    for (samples in c(1L, 3L, 20L)) {
       env$compilations <- env$collections <- 0L
+      env$refreshes <- character()
       object <- methods::new(
         "ShapeMemoryTestOM", ages = 0:5, samples = samples,
         shape = rep(1, samples), seeds = seq_len(samples),
-        pars = list(m = 1, rmax = 0.08, s = 0.8, l = 0.8, v = 1, b = 0.9),
+        # Keep structural age thresholds fixed while varying biological inputs.
+        pars = list(m = 1, rmax = c(0.06, 0.08, 0.10),
+                    s = c(0.78, 0.80, 0.82), l = 0.8, v = 1, b = 0.9),
         settings = list(ref_points = list(stochastic = stochastic, iterations = 4L),
                         cv = list(survivorship = 0.05, birth = 0.05))
       )
@@ -88,10 +109,15 @@ for (stochastic in c(FALSE, TRUE)) {
         env$compilations == 2L * rounds * (1L + as.integer(stochastic)),
         env$collections == rounds * (1L + as.integer(stochastic))
       )
+      expected_refreshes <- if (!safe && samples > 1L) {
+        rep(if (stochastic) c("obj3", "obj4") else c("obj1", "obj2"),
+            samples - 1L)
+      } else character()
+      stopifnot(identical(env$refreshes, expected_refreshes))
     }
   }
 }
-cat("Passed 8 shape tape-lifecycle and deterministic-bootstrap scenarios\n")
+cat("Passed 12 shape tape-lifecycle, refresh, and bootstrap scenarios\n")
 } else {
   message("Standalone source-level check; run with Rscript pstom/tests/shape-memory.R")
 }

@@ -403,9 +403,12 @@ invisible(gc(verbose = FALSE))
     			    h_values[i]     <- .ilogit(h2(log(shape_values[i])))
     			}
 			} else {
-			    
-			    s <- .survivorship(s, ifelse(STOCHASTIC, object@settings$cv$survivorship, 0), env = ENV)
-			    e <- .epsilon(ifelse(STOCHASTIC, object@settings$cv$birth, 0), env = ENV)
+
+    # Reused tapes must receive the same error-array dimensions as at
+    # compilation: one row for deterministic fits, SITER for stochastic fits.
+    error_env <- if (STOCHASTIC) ENV else deterministic_env
+    s <- .survivorship(s, ifelse(STOCHASTIC, object@settings$cv$survivorship, 0), env = error_env)
+    e <- .epsilon(ifelse(STOCHASTIC, object@settings$cv$birth, 0), env = error_env)
 			    
 			    h2$force.update()
 			    i2$force.update()
