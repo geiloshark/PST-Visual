@@ -3,12 +3,12 @@
     
 	NAGES <- get("NAGES", envir = env)
 	NTIME <- get("NTIME", envir = env)
+if (length(survivorship) == 1L) survivorship <- rep(survivorship, NTIME)
 	
 	age_mat <- as.integer(maturity)
 	age_pat <- age_mat + 1L
 	age_sel <- as.integer(selectivity)
 	
-	mat    <- c(rep(0, age_mat), rep(1, NAGES - age_mat))
 	pat    <- c(rep(0, age_pat), rep(1, NAGES - age_pat))
 	sel    <- c(rep(0, age_sel), rep(1, NAGES - age_sel))
 			
@@ -17,9 +17,7 @@
     #S <- c(rep(survivorship[1] * multiplier, age_mat), rep(survivorship[1], NAGES - age_mat))
     S <- c(survivorship[1] * multiplier, rep(survivorship[1], NAGES - 1))
 	
-	s <- matrix(survivorship, ncol = NTIME, nrow = NAGES, byrow = TRUE)
-	#s <- (sweep(s, 1, 1 - mat, "*") * multiplier) + sweep(s, 1, mat, "*")
-	s[1,] <- s[1,] * multiplier
+# Read survival by time below rather than replicating it over all ages.
 	
     birth <- function(y) {
         0.5 * sum(pat[-1] * n[-1,y]) * (b_eq + (b_max - b_eq) * (1 - (sum(n[-1,y]))^shape))
@@ -78,13 +76,16 @@
     
     # project
     for (y in 2:NTIME) {
+        survival <- survivorship[y - 1L]
+        survival_zero <- survival * multiplier
         
         for (a in 2:NAGES) {
-            n[a, y] <- n[a - 1, y - 1] * s[a - 1, y - 1] * (1 - sel[a - 1] * h) 
+            survival_age <- if (a == 2L) survival_zero else survival
+            n[a, y] <- n[a - 1, y - 1] * survival_age * (1 - sel[a - 1] * h)
         }
         
         # plus group
-        n[a, y] <- n[a, y] + n[a, y - 1] * s[a, y - 1] * (1 - sel[a] * h)
+        n[a, y] <- n[a, y] + n[a, y - 1] * survival * (1 - sel[a] * h)
         
         # birth
         n[1, y] <- birth(y) * epsilon[y]
@@ -98,12 +99,12 @@
     
     NAGES <- get("NAGES", envir = env)
     NTIME <- get("NTIME", envir = env)
+    if (length(survivorship) == 1L) survivorship <- rep(survivorship, NTIME)
     
     age_mat <- as.integer(maturity)
     age_pat <- age_mat + 1L
     age_sel <- as.integer(selectivity)
     
-    mat    <- c(rep(0, age_mat), rep(1, NAGES - age_mat))
     pat    <- c(rep(0, age_pat), rep(1, NAGES - age_pat))
     sel    <- c(rep(0, age_sel), rep(1, NAGES - age_sel))
     
@@ -112,9 +113,7 @@
     #S <- c(rep(survivorship[1] * multiplier, age_mat), rep(survivorship[1], NAGES - age_mat))
     S <- c(survivorship[1] * multiplier, rep(survivorship[1], NAGES - 1))
     
-    s <- matrix(survivorship, ncol = NTIME, nrow = NAGES, byrow = TRUE)
-    #s <- (sweep(s, 1, 1 - mat, "*") * multiplier) + sweep(s, 1, mat, "*")
-    s[1,] <- s[1,] * multiplier
+    # Survival is shared across ages except for the age-zero multiplier.
     
     birth <- function(y) {
         0.5 * sum(pat[-1] * n[-1,y]) * (b_eq + (b_max - b_eq) * (1 - (min(1, sum(n[-1,y])))^shape))
@@ -174,13 +173,16 @@
     
     # project
     for (y in 2:NTIME) {
+        survival <- survivorship[y - 1L]
+        survival_zero <- survival * multiplier
         
         for (a in 2:NAGES) {
-            n[a, y] <- n[a - 1, y - 1] * s[a - 1, y - 1] * (1 - sel[a - 1] * h) 
+            survival_age <- if (a == 2L) survival_zero else survival
+            n[a, y] <- n[a - 1, y - 1] * survival_age * (1 - sel[a - 1] * h)
         }
         
         # plus group
-        n[a, y] <- n[a, y] + n[a, y - 1] * s[a, y - 1] * (1 - sel[a] * h)
+        n[a, y] <- n[a, y] + n[a, y - 1] * survival * (1 - sel[a] * h)
         
         # birth
         n[1, y] <- birth(y) * epsilon[y]
@@ -193,12 +195,12 @@
     
 	NAGES <- get("NAGES", envir = env)
 	NTIME <- get("NTIME", envir = env)
+if (length(survivorship) == 1L) survivorship <- rep(survivorship, NTIME)
 	
 	age_mat <- as.integer(maturity)
 	age_pat <- age_mat + 1L
 	age_sel <- as.integer(selectivity)
 	
-	mat    <- c(rep(0, age_mat), rep(1, NAGES - age_mat))
 	pat    <- c(rep(0, age_pat), rep(1, NAGES - age_pat))
 	sel    <- c(rep(0, age_sel), rep(1, NAGES - age_sel))
 			
@@ -207,9 +209,7 @@
     #S <- c(rep(survivorship[1] * multiplier, age_mat), rep(survivorship[1], NAGES - age_mat))
     S <- c(survivorship[1] * multiplier, rep(survivorship[1], NAGES - 1))
 	
-	s <- matrix(survivorship, ncol = NTIME, nrow = NAGES, byrow = TRUE)
-	#s <- (sweep(s, 1, 1 - mat, "*") * multiplier) + sweep(s, 1, mat, "*")
-	s[1,] <- s[1,] * multiplier
+# Read survival by time below rather than replicating it over all ages.
     
 	birth <- function(y) {
         0.5 * sum(pat[-1] * n[-1,y]) * (b_eq + (b_max - b_eq) * (1 - (sum(n[-1,y]))^shape))
@@ -268,13 +268,16 @@
     
     # project
     for (y in 2:NTIME) {
+        survival <- survivorship[y - 1L]
+        survival_zero <- survival * multiplier
         
         for (a in 2:NAGES) {
-            n[a, y] <- n[a - 1, y - 1] * s[a - 1, y - 1] * (1 - sel[a - 1] * h) 
+            survival_age <- if (a == 2L) survival_zero else survival
+            n[a, y] <- n[a - 1, y - 1] * survival_age * (1 - sel[a - 1] * h)
         }
         
         # plus group
-        n[a, y] <- n[a, y] + n[a, y - 1] * s[a, y - 1] * (1 - sel[a] * h)
+        n[a, y] <- n[a, y] + n[a, y - 1] * survival * (1 - sel[a] * h)
         
         # birth
         n[1, y] <- birth(y) * epsilon[y]
@@ -287,12 +290,12 @@
     
     NAGES <- get("NAGES", envir = env)
     NTIME <- get("NTIME", envir = env)
+    if (length(survivorship) == 1L) survivorship <- rep(survivorship, NTIME)
     
     age_mat <- as.integer(maturity)
     age_pat <- age_mat + 1L
     age_sel <- as.integer(selectivity)
     
-    mat    <- c(rep(0, age_mat), rep(1, NAGES - age_mat))
     pat    <- c(rep(0, age_pat), rep(1, NAGES - age_pat))
     sel    <- c(rep(0, age_sel), rep(1, NAGES - age_sel))
     
@@ -301,9 +304,7 @@
     #S <- c(rep(survivorship[1] * multiplier, age_mat), rep(survivorship[1], NAGES - age_mat))
     S <- c(survivorship[1] * multiplier, rep(survivorship[1], NAGES - 1))
     
-    s <- matrix(survivorship, ncol = NTIME, nrow = NAGES, byrow = TRUE)
-    #s <- (sweep(s, 1, 1 - mat, "*") * multiplier) + sweep(s, 1, mat, "*")
-    s[1,] <- s[1,] * multiplier
+    # Survival is shared across ages except for the age-zero multiplier.
     
     birth <- function(y) {
         0.5 * sum(pat[-1] * n[-1,y]) * (b_eq + (b_max - b_eq) * (1 - (min(1, sum(n[-1,y])))^shape))
@@ -362,13 +363,16 @@
     
     # project
     for (y in 2:NTIME) {
+        survival <- survivorship[y - 1L]
+        survival_zero <- survival * multiplier
         
         for (a in 2:NAGES) {
-            n[a, y] <- n[a - 1, y - 1] * s[a - 1, y - 1] * (1 - sel[a - 1] * h) 
+            survival_age <- if (a == 2L) survival_zero else survival
+            n[a, y] <- n[a - 1, y - 1] * survival_age * (1 - sel[a - 1] * h)
         }
         
         # plus group
-        n[a, y] <- n[a, y] + n[a, y - 1] * s[a, y - 1] * (1 - sel[a] * h)
+        n[a, y] <- n[a, y] + n[a, y - 1] * survival * (1 - sel[a] * h)
         
         # birth
         n[1, y] <- birth(y) * epsilon[y]
@@ -393,21 +397,24 @@
     
     # recent time
     recent_time <- ceiling((2 / 3) * NTIME):NTIME
+    recent <- N[, recent_time, drop = FALSE]
     
     # equilibrium female captures
-    captures <- mean(apply(sweep(N[, recent_time], 1, sel, "*") * h, 2, sum))
+    captures <- mean(colSums(recent * sel) * h)
     
     # equilibrium depletion
-    depletion <- mean(apply(N[-1, recent_time], 2, sum))
+    depletion <- mean(colSums(recent[-1, , drop = FALSE]))
     
     # equilibrium per-capita birth
-    production <- mean(N[1, recent_time] / apply(sweep(N[-1, recent_time], 1, pat[-1], "*"), 2, sum))
+    production <- mean(recent[1, ] /
+                       colSums(recent[-1, , drop = FALSE] * pat[-1]))
     
     # equilibrium growth rate
-    lambda <- mean(apply(N[, recent_time], 2, sum) / apply(N[, recent_time - 1], 2, sum)) 
+    lambda <- mean(colSums(recent) /
+                   colSums(N[, recent_time - 1L, drop = FALSE]))
     
     # numbers
-    numbers <- apply(N[, recent_time], 1, mean)
+    numbers <- rowMeans(recent)
     
     # return dynamics
     return(list(captures = captures, depletion = depletion, production = production, lambda = lambda, numbers = numbers))
@@ -425,31 +432,40 @@
 	pat <- c(rep(0, maturity + 1), rep(1, NAGES - maturity - 1))
     sel <- c(rep(0, selectivity),  rep(1, NAGES - selectivity)) 
 	
-    # setup
-    N <- array(dim = c(SITER, NAGES, NTIME))
-    
-    # run dynamics
-    for (i in 1:SITER) {
-        N[i,,] <- do.call(".pdyn2_proj", list(h = h, shape = shape, survivorship = survivorship[i,], multiplier = multiplier, fecundity = fecundity, epsilon = epsilon[i,], maturity = maturity, selectivity = selectivity, lambda = lambda, env = env))
-    }
-    
     # recent time
     recent_time <- ceiling((2 / 3) * NTIME):NTIME
-    
-    # equilibrium female captures
-    captures <- mean(apply(sweep(N[,, recent_time], 2, sel, "*") * h, 1, sum) / length(recent_time))
-    
-    # equilibrium depletion
-	depletion <- mean(apply(N[, -1, recent_time], 1, sum) / length(recent_time))
-    
-    # equilibrium per-capita birth
-    production <- mean(apply(N[,1,recent_time], 1, sum) / apply(sweep(N[,-1, recent_time], 2, pat[-1], "*"), 1, sum))
-    
-    # equilibrium growth rate
-    lambda <- mean(apply(N[,, recent_time], 3, sum) / apply(N[,, recent_time - 1], 3, sum)) 
-    
-    # numbers
-    numbers <- apply(N[,, recent_time], 2, mean)
+    n_recent <- length(recent_time)
+
+    # Retain one trajectory, not SITER full age-by-time trajectories.
+    captures <- depletion <- birth_total <- mature_total <- numeric(SITER)
+    total_by_time <- numeric(NTIME)
+    numbers_total <- numeric(NAGES)
+
+    for (i in seq_len(SITER)) {
+        N <- .pdyn2_proj(
+            h = h, shape = shape, survivorship = survivorship[i,],
+            multiplier = multiplier, fecundity = fecundity,
+            epsilon = epsilon[i,], maturity = maturity,
+            selectivity = selectivity, lambda = lambda, env = env
+        )
+        recent <- N[, recent_time, drop = FALSE]
+        captures[i] <- sum(recent * sel * h) / n_recent
+        depletion[i] <- sum(recent[-1, , drop = FALSE]) / n_recent
+        # Production is a mean of per-iteration ratios of time-sums.
+        birth_total[i] <- sum(recent[1, ])
+        mature_total[i] <- sum(recent[-1, , drop = FALSE] * pat[-1])
+        total_by_time <- total_by_time + colSums(N)
+        numbers_total <- numbers_total + rowSums(recent)
+    }
+
+    # Preserve the original aggregation order: growth is a mean of ratios
+    # after summing across iterations, not a mean of iteration-wise growth.
+    captures <- mean(captures)
+    depletion <- mean(depletion)
+    production <- mean(birth_total / mature_total)
+    lambda <- mean(total_by_time[recent_time] /
+                   total_by_time[recent_time - 1L])
+    numbers <- numbers_total / (SITER * n_recent)
     
     # return dynamics
     return(list(captures = captures, depletion = depletion, production = production, lambda = lambda, numbers = numbers))
