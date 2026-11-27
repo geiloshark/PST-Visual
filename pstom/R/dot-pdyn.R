@@ -17,7 +17,7 @@ if (length(survivorship) == 1L) survivorship <- rep(survivorship, NTIME)
     #S <- c(rep(survivorship[1] * multiplier, age_mat), rep(survivorship[1], NAGES - age_mat))
     S <- c(survivorship[1] * multiplier, rep(survivorship[1], NAGES - 1))
 	
-# Read survival by time below rather than replicating it over all ages.
+# Read survival by time without replicating it over all ages.
 	
     birth <- function(y) {
         0.5 * sum(pat[-1] * n[-1,y]) * (b_eq + (b_max - b_eq) * (1 - (sum(n[-1,y]))^shape))
@@ -209,7 +209,7 @@ if (length(survivorship) == 1L) survivorship <- rep(survivorship, NTIME)
     #S <- c(rep(survivorship[1] * multiplier, age_mat), rep(survivorship[1], NAGES - age_mat))
     S <- c(survivorship[1] * multiplier, rep(survivorship[1], NAGES - 1))
 	
-# Read survival by time below rather than replicating it over all ages.
+# Read survival by time without replicating it over all ages.
     
 	birth <- function(y) {
         0.5 * sum(pat[-1] * n[-1,y]) * (b_eq + (b_max - b_eq) * (1 - (sum(n[-1,y]))^shape))
@@ -436,11 +436,10 @@ if (length(survivorship) == 1L) survivorship <- rep(survivorship, NTIME)
     recent_time <- ceiling((2 / 3) * NTIME):NTIME
     n_recent <- length(recent_time)
 
-    # Retain one trajectory, not SITER full age-by-time trajectories.
+    # Keep one trajectory instead of an iteration-by-age-by-time array.
     captures <- depletion <- birth_total <- mature_total <- numeric(SITER)
     total_by_time <- numeric(NTIME)
     numbers_total <- numeric(NAGES)
-
     for (i in seq_len(SITER)) {
         N <- .pdyn2_proj(
             h = h, shape = shape, survivorship = survivorship[i,],
@@ -451,17 +450,14 @@ if (length(survivorship) == 1L) survivorship <- rep(survivorship, NTIME)
         recent <- N[, recent_time, drop = FALSE]
         captures[i] <- sum(recent * sel * h) / n_recent
         depletion[i] <- sum(recent[-1, , drop = FALSE]) / n_recent
-        # Production is a mean of per-iteration ratios of time-sums.
         birth_total[i] <- sum(recent[1, ])
         mature_total[i] <- sum(recent[-1, , drop = FALSE] * pat[-1])
         total_by_time <- total_by_time + colSums(N)
         numbers_total <- numbers_total + rowSums(recent)
     }
-
-    # Preserve the original aggregation order: growth is a mean of ratios
-    # after summing across iterations, not a mean of iteration-wise growth.
     captures <- mean(captures)
     depletion <- mean(depletion)
+    # Preserve per-iteration production ratios and pooled growth ratios.
     production <- mean(birth_total / mature_total)
     lambda <- mean(total_by_time[recent_time] /
                    total_by_time[recent_time - 1L])

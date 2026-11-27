@@ -3,39 +3,25 @@
 #' @description Calculates shape parameter given assumed depletion at MNPL.
 #' @param object \code{om} class object
 #' @param depletion Assumed depletion of breeding-age individuals at MNPL
-#' @param stochastic logical value indicating whether stochastic production function should be calculated (defaults to value in \code{settings$ref_points})
-#' @param time equilibrium time horizon over which values are calculated (defaults to value in \code{settings$ref_points})
+#' @param stochastic logical value indicating whether stochastic production function should be calculated (defaults to value in \code{object@settings$ref_points})
+#' @param time equilibrium time horizon over which values are calculated (defaults to value in \code{object@settings$ref_points})
 #' @param iterations numeric value indicating number of iterations for when \code{stochastic = TRUE} (defaults to value in \code{settings$ref_points})
 #' @param verbose logical value indicating whether values \code{stochastic}, \code{time} or \code{iterations} should be printed
-#' @param safe logical value indicating whether the RTMB model should be
-#' recompiled for each life-history sample. Defaults to \code{TRUE}; see the
-#' note below for when recompilation is necessary.
-#' @note Keep \code{safe = TRUE} when the integer age at maturity (\code{m})
-#' or age at selectivity (\code{v}) can differ between life-history samples.
-#' These ages are converted to ordinary integers when the RTMB model is taped
-#' and determine age-specific indexing and maturity/selectivity vectors.
-#' Updating numerical inputs on a reused tape does not rebuild these
-#' structural operations. Reusing a tape after either integer age changes
-#' can therefore produce incorrect estimates.
-#'
-#' With \code{safe = TRUE}, the model is recompiled for each sample so that
-#' these operations reflect the current sampled ages. This is the safer
-#' default, but requires additional compilation time and temporary memory.
-#' Consider \code{safe = FALSE} only when the integer values of \code{m} and
-#' \code{v} remain fixed across samples and the taped model structure and
-#' input dimensions remain unchanged. In that case, the tapes are reused
-#' and their numerical inputs refreshed. This avoids repeated compilation,
-#' but does not remove the memory required by the stochastic tape itself.
+#' @param safe logical value indicating whether RTMB model should be recompiled with each sample (resulting in a more stable estimation)
+#' @param value numeric value or vector of length equal to \code{object@samples}
+#' @param ... arguments for the generic function definition
 #' @seealso \code{\link{rp}}
-#' @export
-#' @include om-class.R dot-pdyn.R dot-check.R dot-logit.R dot-survivorship.R
+#' @include om-class.R dot-pdyn.R dot-check.R dot-logit.R dot-survivorship.R dot-epsilon.R dot-get_seeds.R dot-get_dim.R
 #' @import RTMB
 #' @importFrom cli cli_progress_step cli_progress_update
 #{{{ shape()
 # wrapper for execution of population
 # dynamics function
+#' @export
 setGeneric("shape", function(object, depletion, ...) standardGeneric("shape"))
-setMethod("shape", signature = c(object = "om", depletion = "numeric"), function(object, depletion, stochastic, time, iterations, verbose = FALSE, safe = TRUE, ...) {
+#' @rdname shape
+#' @export
+setMethod("shape", signature = c(object = "om", depletion = "numeric"), function(object, depletion, stochastic, time, iterations, verbose = FALSE, safe = TRUE) {
     
     # current environment
     ENV <- environment()
@@ -47,17 +33,20 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
     # load time, age and
     # iteration dimensions
     # into function environment
-    get_dim(object, ref_points = TRUE, env = ENV)
+    .get_dim(object, ref_points = TRUE, env = ENV)
     
 	# recompile model for each sample?
 	SAFE <- ifelse(safe, TRUE, FALSE)
 	
-    # Deterministic starting estimates read only the first error row. Avoid
-    # allocating SITER identical rows when bootstrapping a stochastic fit.
-    deterministic_env <- list2env(list(NTIME = NTIME, SITER = 1L))
-
     # get seeds
-    get_seeds(object, env = ENV)
+    .get_seeds(object, env = ENV)
+	
+    NITER      <- get("NITER")
+    STOCHASTIC <- get("STOCHASTIC")
+    rng_seed   <- get("rng_seed")
+
+    # Deterministic bootstrap objectives use only the first error row.
+    deterministic_env <- list2env(list(NTIME = get("NTIME"), SITER = 1L))
     
     # check pars
     for (a in c("m", "s", "l", "b", "v")) {
@@ -160,7 +149,7 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
 		
 		# objective function
 		#objective <- -1 * dnorm(sum(n[(m + 2):dim(n)[1], dim(n)[2]]), target, 0.01, log = TRUE)
-        objective <- -1 * dnorm(sum(n[2:dim(n)[1], dim(n)[2]]), target, 0.01, log = TRUE)
+        objective <- -1 * RTMB::dnorm(sum(n[2:dim(n)[1], dim(n)[2]]), target, 0.01, log = TRUE)
 		
 		# return objective
 		return(objective)
@@ -255,7 +244,7 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
                 # log of the equilibrium catch
                 # per iteration
                 #objective <- objective - dnorm(mean(apply(n[(m + 2):dim(n)[1], loc], 2, sum)), target, 0.01, log = TRUE)
-                objective <- objective - dnorm(mean(apply(n[2:dim(n)[1], loc], 2, sum)), target, 0.01, log = TRUE)
+                objective <- objective - RTMB::dnorm(mean(apply(n[2:dim(n)[1], loc], 2, sum)), target, 0.01, log = TRUE)
             }
             
             # return objective
@@ -276,7 +265,7 @@ setMethod("shape", signature = c(object = "om", depletion = "numeric"), function
     set.seed(rng_seed[1])
     
     # sample pars
-    pars_sample <- lapply(object@pars, sample, n = 1)
+    pars_sample <- lapply(object@pars, om::sample, size = 1)
     
     # assign pars
 	m <- pars_sample$m
@@ -347,7 +336,7 @@ invisible(gc(verbose = FALSE))
             set.seed(rng_seed[i])
             
             # sample pars
-            pars_sample <- lapply(object@pars, sample, n = 1)
+            pars_sample <- lapply(object@pars, om::sample, size = 1)
             
             # assign pars
 			m <- pars_sample$m
@@ -366,8 +355,7 @@ invisible(gc(verbose = FALSE))
 			########################################
 			if (SAFE) {
 
-    # Nested tapes hold native allocations and reference one another through
-    # closures. Drop all four roots and collect before compiling replacements.
+    # Release previous native tapes before allocating their replacements.
     rm(h1, h2, i1, i2)
     invisible(gc(verbose = FALSE))
 			    
@@ -392,7 +380,6 @@ invisible(gc(verbose = FALSE))
     			
     			if (STOCHASTIC) {
 
-        # Release deterministic bootstrap tapes before stochastic compilation.
         rm(h1, h2, i1, i2)
         invisible(gc(verbose = FALSE))
     			    
@@ -422,8 +409,7 @@ invisible(gc(verbose = FALSE))
     			}
 			} else {
 
-    # Reused tapes must receive the same error-array dimensions as at
-    # compilation: one row for deterministic fits, SITER for stochastic fits.
+    # Match the input dimensions used when the reused tapes were compiled.
     error_env <- if (STOCHASTIC) ENV else deterministic_env
     s <- .survivorship(s, ifelse(STOCHASTIC, object@settings$cv$survivorship, 0), env = error_env)
     e <- .epsilon(ifelse(STOCHASTIC, object@settings$cv$birth, 0), env = error_env)
@@ -444,7 +430,6 @@ invisible(gc(verbose = FALSE))
     # record harvest rates
     object@targets$harvest_rate <- h_values
 
-    # Do not wait for a later automatic collection to release final fit tapes.
     rm(h1, h2, i1, i2)
     invisible(gc(verbose = FALSE))
     

@@ -26,15 +26,21 @@ env$setMethod <- function(f, signature, definition) {
   }
 }
 env$.check_rp <- function(object, ...) object
-env$get_dim <- function(object, ref_points, env) {
+env$.get_dim <- function(object, ref_points, env) {
   list2env(
     list(NITER = object@samples, SITER = object@settings$ref_points$iterations,
          NTIME = 10L, NAGES = length(object@ages),
          STOCHASTIC = object@settings$ref_points$stochastic), envir = env
   )
 }
-env$get_seeds <- function(object, env) assign("rng_seed", object@seeds, envir = env)
-env$sample <- function(x, n) x[sample.int(length(x), size = n)]
+env$.get_seeds <- function(object, env) assign("rng_seed", object@seeds, envir = env)
+env$sample <- function(x, size) x[sample.int(length(x), size = size)]
+# Only the test fixture substitutes sampling; keep om::sample in production.
+env[["::"]] <- function(package, name) {
+  stopifnot(identical(substitute(package), quote(om)),
+            identical(substitute(name), quote(sample)))
+  env$sample
+}
 env$cli_progress_step <- env$cli_progress_update <- function(...) invisible(NULL)
 env$.logit <- qlogis
 env$.ilogit <- plogis

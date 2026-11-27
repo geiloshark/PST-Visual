@@ -27,13 +27,21 @@ load_projection <- function(path) {
   env$glue <- function(...) ""
   # Each fixture parameter is a fixed distribution; avoid base sample()'s
   # special interpretation of length-one integer values such as K and m.
-  env$sample <- function(x, n) x[1]
-  for (file in c("get_dim.R", "dot-survivorship.R", "dot-epsilon.R")) {
+  env$sample <- function(x, size) x[1]
+  # Isolate the reset source's explicit namespace dependency in this fixture.
+  # Production om::sample calls are left unchanged.
+  env[["::"]] <- function(package, name) {
+    stopifnot(identical(substitute(package), quote(om)),
+              identical(substitute(name), quote(sample)))
+    env$sample
+  }
+  for (file in c("dot-get_dim.R", "dot-get_seeds.R", "dot-get_shape.R",
+                 "dot-survivorship.R", "dot-epsilon.R")) {
     sys.source(file.path(root, "R", file), envir = env)
   }
-  env$get_dim.MemoryTestOM <- env$get_dim.om
-  env$get_seeds.MemoryTestOM <- env$get_seeds.om
-  env$get_shape.MemoryTestOM <- env$get_shape.om
+  env$.get_dim.MemoryTestOM <- env$.get_dim.om
+  env$.get_seeds.MemoryTestOM <- env$.get_seeds.om
+  env$.get_shape.MemoryTestOM <- env$.get_shape.om
   sys.source(path, envir = env)
   env$project
 }
@@ -52,7 +60,7 @@ fixture <- function(samples, iterations, stochastic) {
       qn = list(numbers = c(0, NA_real_)),
       bias = list(numbers = 1, harvest_rate = 1, capture = 1, rmax = 1)
     ),
-    harvest_rate = function(numbers, selectivity, pst, i) 0.01,
+    harvest_rate = function(object, numbers, selectivity, pst, i) 0.01,
     pst = list(phi = 1),
     targets = list(captures = rep(1, samples), depletion = rep(0.5, samples),
                    harvest_rate = rep(0.05, samples))
@@ -97,7 +105,8 @@ for (samples in c(1L, 3L)) {
 harvest_env <- new.env(parent = globalenv())
 sys.source(file.path(root, "R", "om.R"), envir = harvest_env)
 input <- fixture(3L, 4L, FALSE)
-input@harvest_rate <- harvest_env$.harvest_rate
+input@harvest_rate <- eval(formals(harvest_env$om)$harvest_function,
+                          envir = harvest_env)
 input@targets$harvest_rate <- c(0.005, 0.01, 0.015)
 result <- project(input, FALSE, 4L, 8)
 if (!is.null(reference)) {
@@ -110,7 +119,7 @@ if (!is.null(reference)) {
 }
 for (i in seq_len(input@samples)) {
   stopifnot(
-    identical(result@harvest_rate(numbers = rep(1, 6), selectivity = rep(1, 6),
+    identical(result@harvest_rate(result, numbers = rep(1, 6), selectivity = rep(1, 6),
                                  pst = 1, i = i),
               input@targets$harvest_rate[i])
   )
