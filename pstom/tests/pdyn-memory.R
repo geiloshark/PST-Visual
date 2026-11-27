@@ -59,7 +59,8 @@ fixture <- function(samples, iterations, stochastic) {
   )
 }
 
-project <- load_projection(file.path(root, "R", "pdyn.R"))
+project <- load_projection(Sys.getenv("PSTOM_PDYN_SOURCE",
+                                     file.path(root, "R", "pdyn.R")))
 reference_path <- Sys.getenv("PSTOM_PDYN_REFERENCE")
 reference <- if (nzchar(reference_path)) load_projection(reference_path) else NULL
 
@@ -71,9 +72,8 @@ for (samples in c(1L, 3L)) {
       stopifnot(
         identical(dim(result@.Data), c(samples, iterations, 8L)),
         all(is.finite(result@.Data)),
-        identical(environment(result@harvest_rate),
-                  environment(input@harvest_rate)),
-        !exists("N", envir = environment(result@harvest_rate), inherits = FALSE)
+        identical(get("object", envir = environment(result@harvest_rate))@targets,
+                  result@targets)
       )
       # Depletion is the returned ages 1+ total relative to initial K.
       stopifnot(isTRUE(all.equal(
@@ -92,11 +92,35 @@ for (samples in c(1L, 3L)) {
   }
 }
 
+# The default harvest function relies on the projection environment after
+# return. Exercise that dependency instead of asserting environment removal.
+harvest_env <- new.env(parent = globalenv())
+sys.source(file.path(root, "R", "om.R"), envir = harvest_env)
+input <- fixture(3L, 4L, FALSE)
+input@harvest_rate <- harvest_env$.harvest_rate
+input@targets$harvest_rate <- c(0.005, 0.01, 0.015)
+result <- project(input, FALSE, 4L, 8)
+if (!is.null(reference)) {
+  old <- reference(input, FALSE, 4L, 8)
+  for (slot in c(".Data", "diagnostics", "pst", "values", "objectives")) {
+    stopifnot(isTRUE(all.equal(
+      methods::slot(result, slot), methods::slot(old, slot), tolerance = 1e-12
+    )))
+  }
+}
+for (i in seq_len(input@samples)) {
+  stopifnot(
+    identical(result@harvest_rate(numbers = rep(1, 6), selectivity = rep(1, 6),
+                                 pst = 1, i = i),
+              input@targets$harvest_rate[i])
+  )
+}
+
 # Compare only allocation sizes; never allocate the illustrative large array.
 ages <- 21
 old_bytes <- 8 * 1000 * 1000 * ages * 101
 new_bytes <- old_bytes / ages
-cat("Passed 8 dimension/seed scenarios",
+cat("Passed 8 dimension/seed scenarios and the default harvest-function regression",
     if (!is.null(reference)) "including pre-change result equivalence" else "",
     "\n")
 cat(sprintf("Main numbers array: %.2f GiB -> %.2f GiB at 21 ages\n",

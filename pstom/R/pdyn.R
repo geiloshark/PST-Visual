@@ -25,7 +25,6 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
     # make sure harvest rate
     # function has correct
     # environment
-    harvest_environment <- environment(object@harvest_rate)
     environment(object@harvest_rate) <- ENV
     
     # check and update object with
@@ -462,8 +461,8 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
                 # values per-year
                 proj_h[j,]         <- h
                 proj_catch[j,]     <- apply(sweep(n, 1, sel, "*"), 2, sum)[-NTIME] * h
-                proj_n[j,]         <- colSums(n[-1, , drop = FALSE])
-                proj_depletion[j,] <- proj_n[j,] / sum(k[-1])
+                proj_depletion[j,] <- apply(n[-1,], 2, sum) / sum(k[-1])
+                proj_n[j,]         <- apply(n[-1, , drop = FALSE], 2, sum)
                 proj_pst[j,]       <- pst
                 
                 # spin spinner
@@ -527,10 +526,6 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
     # [life-history samples, process error iterations, time]
     object@.Data <- N
 
-    # The projection environment is needed only during this call. Keeping it
-    # on the returned function retains all working arrays (and object itself).
-    environment(object@harvest_rate) <- harvest_environment
-    
     # return
     return(object)
 })
