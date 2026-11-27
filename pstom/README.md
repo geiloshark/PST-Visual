@@ -1,4 +1,4 @@
 PST Operating model
 
-See [memory optimisation checks](tests/README.md) for descriptions of the
-regression tests, how to run them, and the scope of the memory benchmark.
+See [memory profiling](tests/README.md) to measure memory requirements across
+different sample counts, iteration counts, and time horizons.

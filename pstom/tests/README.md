@@ -1,99 +1,84 @@
-# Memory optimisation checks
+# Memory profiling
 
-These standalone R scripts check that memory-saving changes preserve simulation
-behaviour, array dimensions, and shape-estimation resource handling. Most are
-**regression tests, not measurements of total memory use**. The separate benchmark
-measures memory for one specific calculation.
+`profile-memory.R` measures the memory needed by the **installed package** for
+different sample counts, iteration counts, and time horizons. It does not compare
+against old source code or mock the simulation/RTMB calculations.
 
-Run the commands below from the repository root. The scripts source package
-functions directly and use small fixtures or mocks, so they do not require
-installing `pstom` or RTMB. A failed assertion stops the script with an error;
-successful regression checks print a `Passed ...` message.
+## Prepare an object
 
-## `pdyn-memory.R`: projection storage and results
+Save a configured `om` object using `saveRDS(object, "model.rds")`, or use an RDS
+downloaded from tab 1. Install the package version you want to measure, including
+RTMB and its other dependencies. Local source edits must be installed before they
+can be profiled.
 
-```sh
-Rscript pstom/tests/pdyn-memory.R
-```
+The profiler uses your object's ages, biological distributions, settings, harvest
+function and reference points. `pdyn()` needs an object ready for projection;
+`shape()` and `rp()` need valid parameters for estimation. Operations are measured
+independently from the same saved object: a shape run does not prepare the input
+for a later projection run.
 
-Exercises eight combinations of life-history sample count, projection iteration
-count, and deterministic/stochastic dynamics using fixed seeds. It checks that:
+## Run a dimension grid
 
-- Returned population totals have the expected sample × iteration × time shape.
-- Totals are finite and consistent with depletion diagnostics.
-- The default harvest function still works after the simulation returns,
-  including its dependence on the simulation environment.
-
-With an original source file supplied, it also compares population totals,
-diagnostics, PST calculations, values, and objectives against that implementation.
-The printed GiB comparison is a **calculated size of the main numbers array**,
-not measured process memory; the large illustrative arrays are never allocated.
-
-## `dot-pdyn-memory.R`: numerical dynamics and streamed summaries
+From the repository root:
 
 ```sh
-Rscript pstom/tests/dot-pdyn-memory.R
+Rscript pstom/tests/profile-memory.R \
+  --object=/path/to/model.rds \
+  --samples=1,10,50 \
+  --iterations=1,10,100 \
+  --time=50,100,500 \
+  --operations=pdyn,shape \
+  --output=generated-artifacts/memory-profile.csv
 ```
 
-Exercises the four projection helpers and two summary functions across different
-age counts, time horizons, and harvest rates. Additional checks cover scalar
-survivorship, unequal process-error trajectories, single iterations, and two-age
-populations. These cases help catch dimension dropping and incorrect averaging
-when summaries are calculated one trajectory at a time instead of retaining all
-trajectories.
+Every combination is measured in a **fresh R process**, sequentially, to prevent
+earlier runs from contaminating later peak-memory measurements. This example
+runs 162 cases. Start with small dimensions; large grids can exhaust RAM or take
+a long time. The profiler never reduces the dimensions you request.
 
-When an original source file is supplied, numerical outputs are compared with
-`all.equal()` at tolerance `1e-12`. `AD()` is replaced with the identity function:
-this checks numerical recurrences, **not RTMB tapes or derivatives**.
+Additional options:
 
-### Optional comparisons with pre-optimisation code
+- `--operations=pdyn`, `shape`, `rp`, or a comma-separated combination.
+  Projection helpers in `dot-pdyn.R` are exercised by the real package operations,
+  rather than through a separate synthetic helper benchmark.
+- `--stochastic=true,false` measures both requested modes (default: `true`).
+- `--safe=true,false` measures both shape modes (default: `true`). Use `false`
+  only when sampled maturity/selectivity integer ages and tape structure stay
+  fixed; a completed profile does not prove scientific validity.
+- `--depletion=0.6` sets the target used for shape estimation.
+- `--seed=1` sets the reproducible seed before sample resizing and execution.
+- `--package=pstom` selects the installed package namespace.
+- `--help` shows usage and all default dimensions.
 
-Keep copies of the original files outside the current package source, then run
-(replace the example paths with those copies):
+Sample resizing uses the package's real `samples<-` function. Increasing samples
+on an initialised object may resample stored reference points according to that
+function's behaviour; the profiler does not independently re-estimate them.
 
-```sh
-PSTOM_PDYN_REFERENCE=/path/to/original/pdyn.R Rscript pstom/tests/pdyn-memory.R
-PSTOM_DOT_PDYN_REFERENCE=/path/to/original/dot-pdyn.R Rscript pstom/tests/dot-pdyn-memory.R
-```
+## Read the results
 
-Use a compatible baseline with the same interfaces and scientific behaviour.
-Without these variables, the scripts still check their built-in assertions,
-but do not establish equivalence to an earlier implementation.
+The CSV is updated after every case and is not overwritten if it already exists.
+It contains requested dimensions and modes, package/R versions, age count, and:
 
-## `shape-memory.R`: tape lifecycle and safe-mode handling
+| Column | Meaning |
+| --- | --- |
+| `peak_rss_mib` | Linux process high-water resident memory, including R, package loading, the input object, setup, and native RTMB allocations. |
+| `baseline_rss_mib` | Resident memory just before the measured operation and heap reset. |
+| `peak_r_heap_mib` | Sum of R's node/vector heap maxima since the pre-operation reset; excludes native allocations and is not process RAM. The two heap maxima need not occur simultaneously. |
+| `elapsed_seconds` | Time for the requested function, excluding package loading, sample resizing, and end-of-call memory reporting. |
+| `effective_stochastic`, `effective_iterations`, `effective_time` | Settings returned by the package, so any adjustment such as disabling stochastic dynamics with zero CVs is visible. |
+| `status`, `error` | Successful completion, a reported R error, or a worker failure. |
 
-```sh
-Rscript pstom/tests/shape-memory.R
-```
+All memory figures use MiB (1,048,576 bytes). Process RSS is reported as `NA` on
+systems without Linux `/proc/self/status`; R heap measurements remain available.
+The process peak includes setup: it is **not** an incremental allocation count
+and subtracting baseline RSS does not isolate a function's exact memory usage.
+For projections, `time` is passed to the package as its scalar time-horizon
+argument; `effective_time` reports the resulting number of stored time points.
 
-Runs 12 combinations of deterministic/stochastic estimation, `safe = TRUE/FALSE`,
-and life-history sample counts of 1, 3, and 20. It checks that:
+Failed cases stay in the CSV. If the operating system kills a worker (for example,
+for running out of memory), no peak is invented; the row records a worker failure.
+If the parent process is killed too, already-written rows remain on disk.
 
-- Deterministic bootstrap objectives receive only one process-error row.
-- Stochastic objectives receive the full requested iteration count.
-- All four old tape references are removed before explicit garbage collection
-  and replacement.
-- Safe mode recompiles for each sample; reuse mode refreshes numerical inputs
-  between samples.
-
-RTMB compilation, optimisation, and garbage collection are mocked. The test checks
-call order, dimensions, and reference cleanup—not actual native-memory release,
-derivatives, convergence, or scientific accuracy of estimated shape values.
-Maturity and selectivity ages are fixed in these fixtures; passing does not imply
-that `safe = FALSE` is valid when those structural inputs change.
-
-## `benchmark-dot-pdyn.R`: isolated summary-memory measurement
-
-```sh
-Rscript pstom/tests/benchmark-dot-pdyn.R
-PSTOM_DOT_PDYN_SOURCE=/path/to/original/dot-pdyn.R Rscript pstom/tests/benchmark-dot-pdyn.R
-```
-
-Run each implementation in a **separate R process** for a meaningful comparison.
-The benchmark uses 31 ages, 1,000 time steps, and 200 iterations, replacing the
-projection helper with a precomputed trajectory to isolate `.ff2()` aggregation.
-It reports peak process RSS on Linux, peak R vector-heap use, elapsed time, and a
-short result summary. Process RSS includes R and fixture overhead.
-
-This is not a full simulation or native RTMB benchmark, and it has no pass/fail
-memory threshold. Real workloads can have different memory requirements.
+There are no memory pass/fail thresholds and no old-version comparisons. These
+profiles describe the supplied model, dimensions and machine—not a universal RAM
+requirement or a correctness test for the scientific results.

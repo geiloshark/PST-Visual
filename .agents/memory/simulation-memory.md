@@ -19,3 +19,13 @@ simulation object. The user explicitly requested reverting non-memory changes.
 **How to apply:** Test the real default harvest function after `pdyn()` returns,
 not just a constant-function fixture. Do not remove captured environments solely
 because they retain large arrays without checking the function's dependencies.
+
+Memory profiling should measure RAM requirements across sample, iteration, and
+time dimensions, rather than compare with old package versions.
+
+**Why:** The user clarified that they do not need old-version comparisons; they
+want to know how much memory different input dimensions require.
+
+**How to apply:** Use real package operations for reported profiles, record the
+requested dimensions, and distinguish actual memory measurements from mocked
+verification or calculated array sizes.
