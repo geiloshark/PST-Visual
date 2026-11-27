@@ -1,64 +1,102 @@
 #' @title Sample from distribution class object
+#' @description Overwrites the generic \code{sample} function to sample from a \code{distribution} class object.
+#' @param x input distribution class object
+#' @param size sample size
+#' @param replace logical indicating whether values should be sampled with replacement (set to \code{'replace = TRUE'} if \code{size} is greater than the number of values stored in the object). Only used for non-parametric sampling. 
+#' @param ... (ignored)
 #' @importFrom logitnorm rlogitnorm
+#' @importFrom cli cli_alert_warning cli_abort
+#' @details Monte-Carlo samples are generated from a \code{\link{distribution}} class object. If values are stored in the object then these are sampled non-parameterically (with replacement if necessary). If values are not present, and \code{pars} and \code{density} are specified in the object, then parametric sampling is performed.
+#' @seealso \code{\link{distribution}}
+#' @examples
+#' # non-parametric
+#' # sampling
+#' x <- distribution(values = 1:3)
+#' sample(x, 3)
+#' 
+#' # non-parametric
+#' # sampling
+#' x <- distribution(values = 1:3, density = "uniform")
+#' sample(x, 3)
+#' 
+#' # parametric sampling
+#' x[] <- numeric()
+#' sample(x, 3)
+
 #' @export
-sample <- function(x, n, ...) UseMethod("sample")
+sample <- function(x, size, ...) UseMethod("sample")
 #' @rdname sample
-#' @export
-sample.distribution <- function(x, n = 1, ...) {
+#' @exportS3Method om::sample
+sample.distribution <- function(x, size = 1, replace, ...) {
     
     # if only a single value then
     # return this value
-    if (x@iter == 1) {
+    if (length(x@.Data) == 1) {
         
-        return(rep(x@.Data, times = n)) 
+        return(rep(x@.Data, times = size)) 
         
     } else {
         
         # if a vector of values is stored then sample
         # from this vector (non-parametric)
-        if (x@iter > 1 & n >= 1) {
-            
-            if (n <= length(x@.Data)) {
-                return(x@.Data[sample.int(length(x@.Data), size = n, replace = FALSE)])
+        if (length(x@.Data) > 1 & size >= 1) {
+            if (size <= length(x@.Data)) {
+				if (!missing(replace)) {
+					return(x@.Data[sample.int(length(x@.Data), size = size, replace = replace)])
+				} else {
+					cli_alert_warning("sampling with 'replace = FALSE'")
+					return(x@.Data[sample.int(length(x@.Data), size = size, replace = FALSE)])
+				}
             } else {
-                return(x@.Data[sample.int(length(x@.Data), size = n, replace = TRUE)])
+				if (!missing(replace)) {
+					if (!isTRUE(replace)) {
+						cli_alert_warning("sampling with 'replace = TRUE'")
+					}
+				}
+                return(x@.Data[sample.int(length(x@.Data), size = size, replace = TRUE)])
             }
             
         } else {
             
-            stopifnot(!any(is.na(x@pars)))
+			if (!missing(replace)) cli_alert_warning("'replace' argument is ignored")
+            if (any(is.na(x@pars))) cli_abort("'@pars' is empty")
+            if (x@density == "unspecified") cli_abort("'@density' is unspecified")
             
             y <- NA_real_
             
             # otherwise sample from parametric
             # distribution
             if (grepl("^uniform", x@density)) {
-                y <- runif(n, min = x@pars[1], max = x@pars[2])    
+                y <- runif(size, min = x@pars[1], max = x@pars[2])    
+            }
+            
+            if (grepl("^int?.uniform", x@density)) {
+                y <- (x@pars[1]:x@pars[2])[sample.int(length(x@pars[1]:x@pars[2]), size, replace = TRUE)]
             }
             
             if (grepl("^beta", x@density)) {
-                y <- rbeta(n, shape1 = x@pars[1], shape2 = x@pars[2])    
+                y <- rbeta(size, shape1 = x@pars[1], shape2 = x@pars[2])    
             }
             
             if (grepl("^normal", x@density)) {
-                y <- rnorm(n, mean = x@pars[1], sd = x@pars[2]) 
+                y <- rnorm(size, mean = x@pars[1], sd = x@pars[2]) 
             }
             
             if (grepl("^zt?.normal", x@density)) {
                 t <- (0 - x@pars[1]) / x@pars[2] 
-                y <- x@pars[1] + x@pars[2] * qnorm(runif(n, pnorm(t), pnorm(Inf)))
+                y <- x@pars[1] + x@pars[2] * qnorm(runif(size, pnorm(t), pnorm(Inf)))
             }
             
             if (grepl("^log?.normal", x@density)) {
-                y <- rlnorm(n, meanlog = x@pars[1], sdlog = x@pars[2])    
+                y <- rlnorm(size, meanlog = x@pars[1], sdlog = x@pars[2])    
             }
             
             if (grepl("^gamma", x@density)) {
-                y <- rgamma(n, shape = x@pars[1], scale = x@pars[2])    
+                y <- rgamma(size, shape = x@pars[1], scale = x@pars[2])    
             }
             
             if (grepl("^logit?.normal", x@density)) {
-                y <- rlogitnorm(n, mu = x@pars[1], sigma = x@pars[2])    
+                y <- rlogitnorm(size, mu = x@pars[1], sigma = x@pars[2])    
             }
             
             return(y)
@@ -66,10 +104,17 @@ sample.distribution <- function(x, n = 1, ...) {
     }
 }
 #' @rdname sample
-#' @export
-sample.numeric <- function(x, n = 1, ...) {
+#' @exportS3Method om::sample
+sample.numeric <- function(x, size = 1, replace = FALSE, ...) {
     
-    return(x)
+    if (size <= length(x)) {
+        return(x[sample.int(length(x), size = size, replace = replace)])
+    } else {
+        if (!isTRUE(replace)) {
+            cli_alert_warning("setting 'replace <- TRUE'")
+        }
+        return(x[sample.int(length(x), size = size, replace = TRUE)])
+    }
 }
 
 

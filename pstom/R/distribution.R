@@ -1,15 +1,12 @@
-#' 
 #' @rdname distribution-class
-#' 
-#' @param values vector of values
-#' @param name label for parameter
-#' @param pars parameters for distriution (of length 2)
-#' @param density density distribution (i.e., beta, uniform, normal, lognormal, logitnormal or gamma)
-#' 
+#' @param values vector of values to be stored in the object. If a \code{density} argument is also supplied, then parameters for that distribution are estimated from the \code{values} using maximum likelihood.
+#' @param pars vector of length two containing parameters for the parametric distribution specified by the \code{density} argument. If \code{pars} are provided but no \code{density} then this generates a warning.
+#' @param density character string specifying the probability density (or mass) function. Can be one of \code{beta}, \code{int-uniform}, \code{uniform}, \code{normal}, \code{lognormal}, \code{logitnormal} or \code{gamma}.
+#' @param ... optional \code{name} or \code{iter} arguments
 #' @examples
 #' # create object containing
 #' # vector of values
-#' iter <- 1e5
+#' iter <- 1e3
 #' cv <- 0.2
 #' sd <- sqrt(log(1 + cv^2))
 #' mu <- log(1) - sd^2/2
@@ -19,35 +16,54 @@
 #' # show
 #' y
 #' 
-#' # plot histogram
-#' hist(y)
-#' abline(v = mean(y), col = 2)
-#' 
 #' # summarise
 #' summary(y)
 #' 
+#' # when values are provided
+#' # then sampling is non-parametric
+#' all(sample(y, size = length(y)) %in% x)
+#'  
 #' # create object
 #' # without values
-#' y <- distribution(pars = c(mu, sd), density = "lognormal")
-#' summary(y)
+#' z <- distribution(pars = c(mu, sd), density = "lognormal")
+#'
+#' # with no values the
+#' # sampling is parametric
+#' all(sample(z, size = length(y)) %in% x)
+#'
+#' # plotting will show histogram
+#' # if values are present
+#' plot(y)
 #' 
-#' # parametric sampling
-#' hist(om::sample(y, n = 1e5))
+#' # object otherwise behaves
+#' # like a numeric vector
+#' # e.g.:
+#' length(y)
+#' mean(y)
+#' y[1:10] <- 3
+#' y 
+#'
+#' # removing values from
+#' # object can be used to
+#' # invoke parametric sampling
+#' y[] <- numeric(0)
+#' y
 #' 
-#' # non-parametric sampling
-#' y <- distribution(values = 0:10, density = "unspecified")
-#' om::sample(y)
+#' # if values are provided but no density
+#' # then sampling is always non-parametric
+#' z <- distribution(values = 0:10, density = "unspecified")
+#' sample(z, size = 3)
+#' 
+#' # if pars are provided but no density
+#' # then no values can be simulated
+#' z <- distribution(pars = c(mu, sd))
+#' z
+#' try(sample(z, size = 3))
 #'  
 #' @include distribution-class.R sample.distribution.R
-#' 
+#' @importFrom methods new
 #' @export
-distribution <- function(...) UseMethod("distribution")
-#' @export
-distribution.numeric <- function(...) new("distribution", ...)
-#' @export
-distribution.character <- function(...) new("distribution", ...)
-    
-# functionality
-# add vector plus distribution -> calculate parameters
-# add distribution plus pars <- simulate vector
+distribution <- function(values = NA_real_, pars = c(NA_real_, NA_real_), density = "unspecified", ...) new("distribution", values = values, pars = pars, density = density, ...)
+
+
 
