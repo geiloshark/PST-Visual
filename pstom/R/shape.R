@@ -7,7 +7,25 @@
 #' @param time equilibrium time horizon over which values are calculated (defaults to value in \code{settings$ref_points})
 #' @param iterations numeric value indicating number of iterations for when \code{stochastic = TRUE} (defaults to value in \code{settings$ref_points})
 #' @param verbose logical value indicating whether values \code{stochastic}, \code{time} or \code{iterations} should be printed
-#' @param safe logical value indicating whether RTMB model should be recompiled with each sample (resulting in a more stable estimation)
+#' @param safe logical value indicating whether the RTMB model should be
+#' recompiled for each life-history sample. Defaults to \code{TRUE}; see the
+#' note below for when recompilation is necessary.
+#' @note Keep \code{safe = TRUE} when the integer age at maturity (\code{m})
+#' or age at selectivity (\code{v}) can differ between life-history samples.
+#' These ages are converted to ordinary integers when the RTMB model is taped
+#' and determine age-specific indexing and maturity/selectivity vectors.
+#' Updating numerical inputs on a reused tape does not rebuild these
+#' structural operations. Reusing a tape after either integer age changes
+#' can therefore produce incorrect estimates.
+#'
+#' With \code{safe = TRUE}, the model is recompiled for each sample so that
+#' these operations reflect the current sampled ages. This is the safer
+#' default, but requires additional compilation time and temporary memory.
+#' Consider \code{safe = FALSE} only when the integer values of \code{m} and
+#' \code{v} remain fixed across samples and the taped model structure and
+#' input dimensions remain unchanged. In that case, the tapes are reused
+#' and their numerical inputs refreshed. This avoids repeated compilation,
+#' but does not remove the memory required by the stochastic tape itself.
 #' @seealso \code{\link{rp}}
 #' @export
 #' @include om-class.R dot-pdyn.R dot-check.R dot-logit.R dot-survivorship.R
