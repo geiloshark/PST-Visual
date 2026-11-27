@@ -538,6 +538,37 @@ server <- function(input, output, session) {
         samples(obj) <- n_samp
         upload_log <- paste0(upload_log, "  samples set to ", n_samp, ".\n")
 
+        # Apply current Pars-tab values, including edits made after upload.
+        par_map <- list(
+          s = list(prefix = "par_s", name = "adult female survivorship"),
+          l = list(prefix = "par_l", name = "age-zero survivorship multiplier"),
+          b = list(prefix = "par_b", name = "annual births per adult female"),
+          m = list(prefix = "par_m", name = "age at female maturity"),
+          o = list(prefix = "par_o", name = "age at observation"),
+          v = list(prefix = "par_v", name = "age at selectivity"),
+          K = list(prefix = "par_K", name = "carrying capacity")
+        )
+        pars_to_load <- list()
+        for (par_name in names(par_map)) {
+          info <- par_map[[par_name]]
+          dist <- .build_dist(
+            input[[paste0(info$prefix, "_p1")]],
+            input[[paste0(info$prefix, "_p2")]],
+            input[[paste0(info$prefix, "_dens")]],
+            name = info$name
+          )
+          if (!is.null(dist)) pars_to_load[[par_name]] <- dist
+        }
+        if (!length(pars_to_load))
+          stop("No parameters supplied in the Pars tab.")
+        upload_log <- paste0(upload_log, "Applying pars via load_pars()…\n")
+        obj <- load_pars(obj, pars_to_load)
+        if (!all(vapply(obj@pars[c("s", "l", "b", "m")],
+                        function(x) is(x, "distribution"), logical(1))))
+          stop("Set s, l, b and m in the Pars tab to estimate rmax.")
+        obj <- load_rmax(obj)
+        upload_log <- paste0(upload_log, "  rmax derived and loaded.\n")
+
         # ── Shape (upload) ─────────────────────────────────────────────────────
         target_val <- input$om_target
         if (!is.na(target_val)) {
