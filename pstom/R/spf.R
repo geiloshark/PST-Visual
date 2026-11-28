@@ -37,6 +37,8 @@ setMethod("spf", signature = c(object = "om", harvest_rate = "numeric"), functio
 	NITER      <- get("NITER")
     STOCHASTIC <- get("STOCHASTIC")
     rng_seed   <- get("rng_seed")
+
+    deterministic_env <- list2env(list(NTIME = get("NTIME"), SITER = 1L))
 	
     # check pars
     for (a in c("m", "s", "l", "b", "v")) {
@@ -101,8 +103,8 @@ setMethod("spf", signature = c(object = "om", harvest_rate = "numeric"), functio
             
         } else {
             
-            s <- .survivorship(s, env = ENV)
-			e <- .epsilon(env = ENV)
+            s <- .survivorship(s, env = deterministic_env)
+e <- .epsilon(env = deterministic_env)
             
             for (j in 1:length(harvest_rate)) {
                 

@@ -36,6 +36,10 @@ setMethod("load_pars", signature = c("om", "list"), function(object, value) {
 		object@pars[["r"]] <- NA_real_
 		
         lambda_values <- numeric(1e4)
+        # Keep draws in their original order; cache only deterministic solves.
+        # Bound the cache so continuous input distributions cannot grow it.
+        root_cache <- new.env(hash = TRUE, parent = emptyenv())
+        cached_roots <- 0L
         
         for (i in 1:length(lambda_values)) {
             
@@ -44,7 +48,18 @@ setMethod("load_pars", signature = c("om", "list"), function(object, value) {
             b_sample <- om::sample(object@pars[["b"]])
             l_sample <- om::sample(object@pars[["l"]])
             
-            lambda_values[i] <- .solve_lambda(m = m_sample, s = s_sample, s0 = s_sample * l_sample, b = b_sample)
+            s0_sample <- s_sample * l_sample
+            key <- paste(sprintf("%a", c(m_sample, s_sample, s0_sample, b_sample)),
+                         collapse = "|")
+            if (exists(key, envir = root_cache, inherits = FALSE)) {
+                lambda_values[i] <- get(key, envir = root_cache, inherits = FALSE)
+            } else {
+                lambda_values[i] <- .solve_lambda(m = m_sample, s = s_sample, s0 = s0_sample, b = b_sample)
+                if (cached_roots < 256L) {
+                    assign(key, lambda_values[i], envir = root_cache)
+                    cached_roots <- cached_roots + 1L
+                }
+            }
         }
         
         r_values <- log(lambda_values)

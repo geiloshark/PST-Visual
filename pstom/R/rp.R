@@ -38,6 +38,9 @@ setMethod("rp", signature = "om", function(object, stochastic, time, iterations,
 	NITER      <- get("NITER")
 	STOCHASTIC <- get("STOCHASTIC")
 	rng_seed   <- get("rng_seed")
+
+    # Deterministic objectives and summaries only read one process-error row.
+    deterministic_env <- list2env(list(NTIME = get("NTIME"), SITER = 1L))
     
     # check pars
     for (a in c("m", "s", "l", "b", "v")) {
@@ -200,8 +203,8 @@ setMethod("rp", signature = "om", function(object, stochastic, time, iterations,
 		b <- pars_sample$b
 		K <- pars_sample$K
 		
-		s <- .survivorship(s, env = ENV)
-		e <- .epsilon(env = ENV)
+s <- .survivorship(s, env = deterministic_env)
+e <- .epsilon(env = deterministic_env)
 		
 		#print(paste("r:", round(pars_sample$r, 5)))
 		#print(paste("rmax:", round(pars_sample$rmax, 5)))
@@ -296,8 +299,9 @@ setMethod("rp", signature = "om", function(object, stochastic, time, iterations,
 				#print(paste("rmax:", round(pars_sample$rmax, 5)))
 				#print(paste("rest:", round(log(.solve_lambda(m, S, S * l, b)), 5)))
 				            
-				s <- .survivorship(s, ifelse(STOCHASTIC, object@settings$cv$survivorship, 0), env = ENV)
-				e <- .epsilon(ifelse(STOCHASTIC, object@settings$cv$birth, 0), env = ENV)
+error_env <- if (STOCHASTIC) ENV else deterministic_env
+s <- .survivorship(s, ifelse(STOCHASTIC, object@settings$cv$survivorship, 0), env = error_env)
+e <- .epsilon(ifelse(STOCHASTIC, object@settings$cv$birth, 0), env = error_env)
 				
                 # record estimate if
                 # necessary

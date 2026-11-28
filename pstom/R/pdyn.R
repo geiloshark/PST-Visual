@@ -1,3 +1,20 @@
+.sample_pars <- function(object) {
+    lapply(object@pars, om::sample, size = 1)
+}
+
+# Shared by projections and lightweight values extraction. No random draws.
+.equilibrium_rates <- function(S, age_mat, lambda) {
+    nages <- length(S)
+    p <- numeric(nages)
+    p[1] <- 0.5
+    for (a in 2:nages) p[a] <- p[a - 1] * S[a - 1]
+    p[a] <- p[a] / (1 - S[a])
+    pat <- c(rep(0, age_mat + 1L), rep(1, nages - age_mat - 1L))
+    list(p = p, beq = 1 / sum(pat * p),
+         bstar = 2 * (lambda^(age_mat + 1) - S[age_mat + 1] * lambda^age_mat) /
+             prod(S[1:(age_mat + 1)]))
+}
+
 #' @title Population dynamics function
 #' @description Project the population dynamics foward in time.
 #' @param object an \code{om} class object
@@ -325,7 +342,7 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
             msg <- ifelse(NITER > 1, glue(", sample {i}/", NITER), " ...")
             
             # sample
-            pars_sample <- lapply(object@pars, om::sample, size = 1)
+            pars_sample <- .sample_pars(object)
             rmax_sample <- pars_sample$rmax
                 
             # spin spinner
@@ -365,19 +382,16 @@ setMethod("pdyn", signature = "om", function(object, stochastic, iterations, tim
             # set up unexploited 
             # equilibrium female
             # population
-            p[1] <- 0.5
-            for(a in 2:NAGES) {
-                p[a] <- p[a - 1] * S[a - 1]
-            }
-            p[a] <- p[a] / (1 - S[a])
+            rates <- .equilibrium_rates(S, age_mat, lambda)
+            p <- rates$p
             
             # replacement birth rate
             # per female
-            b_eq  <- 1 / sum(pat * p)
+            b_eq  <- rates$beq
             
             # maximum birth rate
             # per female
-            b_max <- 2 * (lambda^(age_mat + 1) - S[age_mat + 1] * lambda^(age_mat)) / prod(S[1:(age_mat + 1)])
+            b_max <- rates$bstar
             
             # check and reject
             if (b_max < b_eq) {
