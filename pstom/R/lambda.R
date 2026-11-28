@@ -18,11 +18,11 @@ setMethod("lambda", signature = c(object = "om"), function(object, log = FALSE) 
     
         x <- sample(object@pars$r, size = 1e5)
         x <- distribution(values = x,      density = "normal",    name = "r")
-        y <- distribution(values = exp(x), density = "lognormal", name = "lambda")
         
         if (log) {
           return(x)
         } else {
+          y <- distribution(values = exp(x), density = "lognormal", name = "lambda")
           return(y) 
         }
         

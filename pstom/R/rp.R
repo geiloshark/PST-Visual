@@ -263,8 +263,10 @@ setMethod("rp", signature = "om", function(object, stochastic, time, iterations,
         }
         
         if (!is.na(object@targets$harvest_rate[1])) {
-            object@targets$captures[1]  <- fast_forward(object@targets$harvest_rate[1], shape = object@shape[1], survivorship = s, multiplier = l, fecundity = b, epsilon = e, maturity = m, selectivity = v, lambda = exp(r), env = ENV)$captures * K
-            object@targets$depletion[1] <- fast_forward(object@targets$harvest_rate[1], shape = object@shape[1], survivorship = s, multiplier = l, fecundity = b, epsilon = e, maturity = m, selectivity = v, lambda = exp(r), env = ENV)$depletion    
+            summary <- fast_forward(object@targets$harvest_rate[1], shape = object@shape[1], survivorship = s, multiplier = l, fecundity = b, epsilon = e, maturity = m, selectivity = v, lambda = exp(r), env = ENV)
+            object@targets$captures[1]  <- summary$captures * K
+            object@targets$depletion[1] <- summary$depletion
+            rm(summary)
         }
         
         #######################
@@ -308,8 +310,10 @@ setMethod("rp", signature = "om", function(object, stochastic, time, iterations,
 				
 				if (!is.na(object@targets$harvest_rate[i])) {
 				    
-				    object@targets$captures[i]  <- fast_forward(object@targets$harvest_rate[i], shape = object@shape[i], survivorship = s, multiplier = l, fecundity = b, epsilon = e, maturity = m, selectivity = v, lambda = exp(r), env = ENV)$captures * K
-				    object@targets$depletion[i] <- fast_forward(object@targets$harvest_rate[i], shape = object@shape[i], survivorship = s, multiplier = l, fecundity = b, epsilon = e, maturity = m, selectivity = v, lambda = exp(r), env = ENV)$depletion    
+    summary <- fast_forward(object@targets$harvest_rate[i], shape = object@shape[i], survivorship = s, multiplier = l, fecundity = b, epsilon = e, maturity = m, selectivity = v, lambda = exp(r), env = ENV)
+    object@targets$captures[i]  <- summary$captures * K
+    object@targets$depletion[i] <- summary$depletion
+    rm(summary)
 				}
             }
         }
