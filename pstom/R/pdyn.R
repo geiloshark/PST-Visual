@@ -16,15 +16,21 @@
 }
 
 #' @title Population dynamics function
-#' @description Project the population dynamics foward in time.
+#' @description Project the population dynamics forward in time.
 #' @param object an \code{om} class object
-#' @param stochastic logical value (no default value)
-#' @param iterations number of iterations for stochastic projection
-#' @param time number of time steps (can be used to override value stored in \code{object})
+#' @param stochastic Logical value. If omitted, use the stored projection
+#' setting, subject to the process-error settings.
+#' @param iterations Number of stochastic iterations. If omitted, use the
+#' stored setting; it must be available for a stochastic projection.
+#' @param time Optional projection times overriding those stored in
+#' \code{object}. A positive scalar \code{T} becomes \code{0:T};
+#' a vector supplies the explicit times.
 #' @param initial_depletion starting depletion (must be >0 and <= 1; defaults to 1.0)
 #' @param verbose logical value (defaults to FALSE)
 #' @param use_rmax logical value (defaults to TRUE)
 #' @param ... arguments for the generic function definition
+#' @return The updated \code{om} object containing numbers, sampled
+#' life-history values, PST thresholds, diagnostics and objective probabilities.
 #' @note Reference points are always estimated using \eqn{r_{max}}, meaning that projections that use \eqn{r_{max}} have better behavioural properties when examined relative to reference point values. This is because the \eqn{\theta} shape parameter has been estimated per sample and will therefore be correctly correlated with the samples from the distribution of \eqn{r_{max}} values. However, it is also possible to project the dynamics using \eqn{r} by setting \code{use_rmax = FALSE}. In this case \eqn{r} is provided as a separate and independent distribution to the dynamics equation. This is helpful for robustness testing when it may be assumed that the population is currently not in it's optimal state, meaning that \eqn{r < r_{max}}. Note however, that the PST is always calculated using \eqn{r_{max}}, and if \eqn{r} is used for the population dynamics, then this will decouple the assumed \eqn{r_{max}} from the true \eqn{r} value.   
 #' @include om-class.R dot-get_dim.R dot-survivorship.R dot-epsilon.R dot-get_shape.R dot-get_seeds.R
 #' @importFrom cli cli_progress_step cli_progress_update cli_alert_warning

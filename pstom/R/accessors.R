@@ -1,6 +1,7 @@
-#' @title Access slots within an \code{om} object. 
+#' @title Access operating-model inputs and outputs
 #' @aliases targets diagnostics pst objectives pars numbers settings
-#' @description Access information stored in \code{\link{om}} object. The same information can be accessed in raw format using \code{object@<function>}.
+#' @description Access parameter distributions, settings, reference points and
+#' projection outputs stored in an \code{\link{om}} object.
 #' @param object \code{\link{om}} class object. 
 #' @param ... arguments for the generic function definition
 #' @param raw For \code{numbers}, \code{diagnostics}, \code{pst}, and
@@ -11,38 +12,29 @@
 #' @note Filters preserve singleton dimensions. For example,
 #' \code{numbers(object, raw = TRUE, samples = 1, time = c(0, 10))}.
 #' Without filters and with \code{raw = FALSE}, existing table formats are retained.
+#' Time filters use stored values, not positions. Captures and harvest rates
+#' have one fewer stored time than depletion. Invalid filters raise an error.
+#' @return \code{targets()} returns a named list of sample/value tibbles;
+#' \code{pars()} returns a named list of parameter distributions; and
+#' \code{settings()} returns a named list of data frames.
+#' \code{numbers()} and \code{pst()} return tibbles with sample, iteration,
+#' time and value columns, or arrays when \code{raw = TRUE}.
+#' \code{diagnostics()} returns a named list of these tables or arrays.
+#' \code{objectives()} returns a named list of sample/time/value tables or
+#' two-dimensional arrays. Unpopulated slots produce a console notification;
+#' a populated output is required for extraction.
 #' @importFrom cli cli_alert_danger cli_alert_warning
 #' @importFrom dplyr bind_rows
 #' @include om-class.R dot-get_dim.R array2dfr.R
 #' @examples
 #' 
-#' # error messages are
-#' # generated when applied
-#' # to an empty object
+#' # Construct an object and inspect its default inputs.
 #' om_object <- om(ages = 0:1, time = 1, samples = 3)
-#' 
-#' targets(om_object)
-#' objectives(om_object)
-#' diagnostics(om_object)
-#' pst(om_object)
-#' 
-#' # an empty object has
-#' # the following settings
-#' # by default
+#' samples(om_object)
 #' settings(om_object)
 #' 
-#' # when slots have values
-#' # they can be retrieved
-#' targets(om_hdo)
-#' pars(om_hdo)
-#' 
-#' # some slots are empty
-#' # until a projection 
-#' # has been performed
-#' pst(om_hdo)
-#' pst(pdyn(om_hdo))
-#' diagnostics(om_hdo)
-#' diagnostics(pdyn(om_hdo))
+#' # Parameter distributions already present in the object:
+#' pars(om_object)
 #' 
 #{{{
 #' @export
@@ -70,6 +62,7 @@ setMethod("targets", signature = c("om"), function(object) {
 #}}}
 #{{{
 #' @export
+#' @rdname targets
 setGeneric("diagnostics", function(object, ...) standardGeneric("diagnostics"))
 # accessor function
 #' @rdname targets
@@ -85,6 +78,7 @@ setMethod("diagnostics", signature = c("om"), function(object, raw = FALSE, samp
 #}}}
 #{{{
 #' @export
+#' @rdname targets
 setGeneric("pst", function(object, ...) standardGeneric("pst"))
 # accessor function
 #' @rdname targets
@@ -102,6 +96,7 @@ setMethod("pst", signature = c("om"), function(object, raw = FALSE, samples = NU
 
 #{{{
 #' @export
+#' @rdname targets
 setGeneric("objectives", function(object, ...) standardGeneric("objectives"))
 # accessor function
 #' @rdname targets
@@ -119,6 +114,7 @@ setMethod("objectives", signature = c("om"), function(object, raw = FALSE, sampl
 
 #{{{
 #' @export
+#' @rdname targets
 setGeneric("pars", function(object, ...) standardGeneric("pars"))
 # accessor function
 #' @rdname targets
@@ -129,6 +125,7 @@ setMethod("pars", signature = c("om"), function(object) {
 #}}}
 #{{{
 #' @export
+#' @rdname targets
 setGeneric("settings", function(object, ...) standardGeneric("settings"))
 # accessor function
 #' @rdname targets
@@ -138,6 +135,7 @@ setMethod("settings", signature = c("om"), function(object) {
 #}}}
 #{{{
 #' @export
+#' @rdname targets
 setGeneric("numbers", function(object, ...) standardGeneric("numbers"))
 # accessor function
 #' @rdname targets

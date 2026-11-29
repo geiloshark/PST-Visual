@@ -1,3 +1,14 @@
+#' @title Fit parameters of a logitnormal distribution
+#' @description Find logitnormal parameters for a specified expected value
+#' and logit-scale standard deviation.
+#' @param expected_value Expected value on the probability scale.
+#' @param sigma Standard deviation on the logit scale.
+#' @param plot Whether to draw the fitted density.
+#' @return A list containing \code{mu}, \code{sigma}, \code{mean},
+#' \code{var}, and \code{cv}, rounded to three decimal places.
+#' @details Values of \code{sigma} above the unimodality limit are reduced
+#' with a warning.
+#' @seealso \code{\link{logitnorm_pars}}
 #' @export
 #' @importFrom logitnorm twCoefLogitnormMLEFlat momentsLogitnorm momentsLogitnorm dlogitnorm
 solveLogitNormal <- function(expected_value, sigma, plot = FALSE) {

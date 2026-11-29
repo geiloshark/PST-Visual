@@ -7,6 +7,8 @@
 #' @param iterations numeric value indicating number of iterations for when \code{stochastic = TRUE} (defaults to value in \code{object@settings$ref_points})
 #' @param verbose logical value indicating whether values \code{stochastic}, \code{time} or \code{iterations} should be printed
 #' @param ... arguments for the generic function definition
+#' @return The updated \code{om} object with sample-specific MNPL
+#' reference points in \code{targets} and updated reference-point settings.
 #' @note This function would typically be preceded by a call to \code{\link{shape}}, which estimates the shape parameter necessary for definition of the production function. 
 #' @seealso \code{\link{shape}} \code{\link{targets}}
 #' @include om-class.R distribution-class.R distribution.R sample.distribution.R dot-pdyn.R dot-check.R dot-logit.R dot-survivorship.R dot-epsilon.R dot-get_seeds.R dot-get_dim.R

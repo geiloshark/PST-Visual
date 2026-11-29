@@ -2,7 +2,10 @@
 #' @aliases load_cv
 #' @description Load coefficients of variation into \code{\link{om}} class object for stochastic projection and (optionally) reference point estimation.
 #' @param object \code{om} class object
-#' @param value named list object containing values for \code{survivorship}, \code{birth}, \code{observation}, \code{mortality}
+#' @param value Named list containing coefficients of variation for
+#' \code{survivorship}, \code{birth}, \code{numbers}, \code{harvest_rate},
+#' \code{capture}, or \code{rmax}. Unrecognised names are ignored with a warning.
+#' @return The updated \code{om} object.
 #' @param ... arguments for the generic function definition
 #' @include om-class.R
 #' @export

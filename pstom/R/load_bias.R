@@ -2,7 +2,10 @@
 #' @aliases load_biases
 #' @description Load bias into \code{\link{om}} class object for stochastic projection.
 #' @param object \code{om} class object
-#' @param value named list object containing values for \code{observation} or \code{mortality}. 
+#' @param value Named list containing multiplicative biases for
+#' \code{numbers}, \code{harvest_rate}, \code{capture}, or \code{rmax}.
+#' Unrecognised names are ignored with a warning.
+#' @return The updated \code{om} object.
 #' @param ... arguments for the generic function definition
 #' @include om-class.R
 #' @export

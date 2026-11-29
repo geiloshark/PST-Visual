@@ -1,6 +1,14 @@
 #' @title Return population biomass
 #' 
 #' @description Reconstruct biomass trajectory based on input data
+#' @param object An \code{om} object.
+#' @param type Optional component: \code{"total"}, \code{"mature"}, or
+#' \code{"exploitable"}. Omit to request all components.
+#' @param ... Additional arguments for method dispatch.
+#' @return A named list of time-by-sample biomass arrays, or the selected array.
+#' @note This is a legacy interface that expects \code{fishery_inputs} and
+#' \code{life_history} slots, which the current \code{om} class does not
+#' provide. It is not supported for objects created by the current constructor.
 #' 
 #' @export
 #' 
@@ -8,6 +16,7 @@
 #' 
 #{{{ biomass()
 setGeneric("biomass", function(object, ...) standardGeneric("biomass"))
+#' @rdname biomass
 setMethod("biomass", signature = "om",function(object, type, ...) {
     
     if(!(length(object@.Data) > 0)) {

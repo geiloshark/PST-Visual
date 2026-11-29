@@ -1,8 +1,18 @@
 #' @rdname distribution-class
-#' @param values vector of values to be stored in the object. If a \code{density} argument is also supplied, then parameters for that distribution are estimated from the \code{values} using maximum likelihood.
+#' @param values Numeric values to store. If \code{density} is supplied and
+#' \code{pars} is missing, distribution-specific fitting estimates parameters;
+#' the fitting method depends on the distribution.
 #' @param pars vector of length two containing parameters for the parametric distribution specified by the \code{density} argument. If \code{pars} are provided but no \code{density} then this generates a warning.
-#' @param density character string specifying the probability density (or mass) function. Can be one of \code{beta}, \code{int-uniform}, \code{uniform}, \code{normal}, \code{lognormal}, \code{logitnormal} or \code{gamma}.
+#' @param density Character string identifying \code{unspecified},
+#' \code{beta}, \code{int-uniform}, \code{uniform}, \code{normal},
+#' \code{zt-normal} (normal truncated below at zero), \code{lognormal},
+#' \code{logitnormal}, or \code{gamma}.
 #' @param ... optional \code{name} or \code{iter} arguments
+#' @section Distribution parameters:
+#' \code{pars} contains lower and upper limits for uniform distributions;
+#' shape1 and shape2 for beta; mean and standard deviation for normal
+#' and zero-truncated normal; meanlog and sdlog for lognormal; logit-scale
+#' mean and standard deviation for logitnormal; or shape and scale for gamma.
 #' @examples
 #' # create object containing
 #' # vector of values
@@ -11,7 +21,7 @@
 #' sd <- sqrt(log(1 + cv^2))
 #' mu <- log(1) - sd^2/2
 #' x <- rlnorm(iter, mu, sd)
-#' y <- distribution(value = x, density = "lognormal")
+#' y <- distribution(values = x, density = "lognormal")
 #' 
 #' # show
 #' y

@@ -1,8 +1,12 @@
 #' @title Load quantiles
 #' @aliases load_quantile
-#' @description Load observation quantile into \code{\link{om}} class object for stochastic projection.
+#' @description Load the numbers quantile setting into an \code{\link{om}}
+#' object for stochastic projection.
 #' @param object \code{om} class object
-#' @param value named list object containing value for \code{observation} only. 
+#' @param value Named list containing \code{numbers}, a numeric vector of
+#' length one or two. A single value is stored with an \code{NA} second
+#' element. Unrecognised names are ignored with a warning.
+#' @return The updated \code{om} object.
 #' @param ... arguments for the generic function definition
 #' @include om-class.R
 #' @export

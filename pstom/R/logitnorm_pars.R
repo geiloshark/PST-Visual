@@ -1,8 +1,13 @@
 #' @title Retrieve parameters of logitnormal distribution
 #' @description A utility function for finding logitnormal parameters through numeric search using \pkg{logitnorm}. 
 #' @param expected_value numeric expected value
-#' @param sigma numeric standard error
+#' @param sigma Standard deviation on the logit scale, not the standard error
+#' of the mean on the probability scale.
 #' @param plot logical value
+#' @return A list containing \code{mu}, \code{sigma}, \code{mean},
+#' \code{var}, and \code{cv}, rounded to three decimal places.
+#' @details If \code{sigma} exceeds the unimodality limit, it is reduced
+#' with a warning. Set \code{plot = TRUE} to also draw the fitted density.
 #' @export
 #' @importFrom graphics curve mtext abline
 #' @importFrom logitnorm twCoefLogitnormMLEFlat momentsLogitnorm momentsLogitnorm dlogitnorm

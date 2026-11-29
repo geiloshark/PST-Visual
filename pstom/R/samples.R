@@ -4,6 +4,9 @@
 #' @param object \code{om} class object
 #' @param value numeric value with which to update \code{object@samples}
 #' @param ... arguments for the generic function definition
+#' @return \code{samples()} returns the stored integer sample count.
+#' Replacement returns the modified \code{om} object, resampling stored
+#' reference-point quantities when present.
 #' @importFrom stats runif
 #' @export
 setGeneric("samples", function(object, ...) standardGeneric("samples"))

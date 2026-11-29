@@ -4,6 +4,7 @@
 #' @param object \code{om} class object
 #' @param value named list object containing target reference points. List elements can be all or one of \code{captures}, \code{depletion} and \code{harvest_rate}.
 #' @param ... arguments for the generic function definition
+#' @return The \code{om} object with the supplied target reference points assigned.
 #' @details Targets are assumed to be known without error, and used to measure outcome of the population projection. 
 #' @seealso See \code{\link{rp}} for reference point estimation. 
 #' @include om-class.R

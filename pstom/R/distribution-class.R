@@ -1,6 +1,8 @@
 #' @title Class containing a probability distribution
 #' @description 
-#' This is an S4 object class that includes both a numeric vector for storage of values generated using Monte Carlo methods, and a list of parameters describing the associated parameteric distribution. Only a selection of two-parameter distributions are currently supported.
+#' An S4 class containing numeric empirical values, a numeric parameter
+#' vector, and a character density identifier. A selection of two-parameter
+#' distributions is supported.
 #' @details
 #' The inputs determine how the \code{distribution} object is initialised. If a vector of values are provided these are stored. If a distribution is also provided via the \code{density} argument then parameters for this distribution are estimated. Parameters can be provided without values via the combined \code{pars} and \code{density} arguments. If \code{pars}, \code{density} and \code{iter} are all provided then values are generated internally during initialisation of the object. 
 #' 
@@ -10,6 +12,8 @@
 #' @slot pars  distribution parameter values
 #' @slot density  probability density (or mass) function
 #' @slot name  optional label
+#' @return \code{distribution()} constructs a numeric-backed S4
+#' \code{distribution} object. Subassignment returns the modified object.
 #' @importFrom logitnorm rlogitnorm momentsLogitnorm logit
 #' @importFrom crayon blue
 #' @importFrom stats sd var runif rbeta rgamma

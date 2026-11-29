@@ -3,6 +3,10 @@
 #' @param object \code{om} class object
 #' @param log logical value indication whether \eqn{r = \log(\lambda)} should be returned.
 #' @param ... (not used)
+#' @return A \code{distribution} object containing 100,000 simulated growth
+#' rates: \eqn{r} with a fitted normal distribution when \code{log = TRUE},
+#' or \eqn{\lambda = \exp(r)} with a fitted lognormal distribution otherwise.
+#' If \code{r} is unavailable, prints a console notification.
 #' @export
 #' @include om-class.R distribution-class.R sample.distribution.R
 #' @importFrom methods is

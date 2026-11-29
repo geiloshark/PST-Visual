@@ -4,6 +4,13 @@
 #' @param object \code{om} class object
 #' @param value named list object containing parameter distributions. 
 #' @param ... arguments for the generic function definition
+#' @details When \code{m}, \code{s}, \code{b}, and \code{l} are available,
+#' \code{load_pars()} estimates the intrinsic growth distribution \code{r}
+#' from 10,000 life-history draws. It does not automatically assign
+#' \code{rmax}; use \code{\link{load_rmax}} for that.
+#' \code{update_pars()} recalculates \code{r} only when an updated parameter
+#' is one of \code{m}, \code{s}, \code{l}, or \code{b}.
+#' @return The updated \code{om} object.
 #' @include om-class.R distribution-class.R dot-el.R sample.distribution.R
 #' @importFrom cli cli_alert_info cli_alert_warning
 #' @importFrom methods is

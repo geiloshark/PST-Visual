@@ -1,5 +1,7 @@
 #' @title Surplus production function
-#' @description Extracts data frame containing relationships between the depletion, sustainable captures and the harvest rate. Depletion is measured using the 1+ age classes.
+#' @description Calculate relationships between depletion, sustainable
+#' captures and harvest rate. Depletion uses the age 1+ population,
+#' relative to its unfished level.
 #' @details This function is designed to facilitate the easy creation of plots of the production function, that can be used to validate operating model assumptions regarding the depletion and harvest rate at MNPL. The production function is calculated assuming either deterministic or stochastic reference point calculations, depending on the arguments provided or settings stored in \code{object@settings$ref_points}. If life-history inputs are uncertain, these input distributions are sampled to represent uncertainty in the operating model conditioning.
 #' @param object \code{om} class object
 #' @param harvest_rate numeric vector of harvest rates over which surplus production should be calculated 
@@ -8,7 +10,9 @@
 #' @param iterations numeric value indicating number of iterations for when \code{stochastic = TRUE} (defaults to value in \code{settings$ref_points})
 #' @param verbose logical value indicating whether values \code{stochastic}, \code{time} or \code{iterations} should be printed
 #' @param ... arguments for the generic function definition
-#' @return A data frame containing depletion, sustainable captures and the harvest rate, for each of the input harvest rate values.  
+#' @return A data frame containing sample identifiers, depletion, sustainable
+#' captures, harvest rate and per-capita productivity for each life-history
+#' sample and supplied rate.
 #' @include dot-pdyn.R dot-survivorship.R dot-epsilon.R dot-get_seeds.R dot-get_dim.R
 #' @importFrom dplyr bind_rows
 #' @importFrom cli cli_progress_step cli_progress_update

@@ -2,6 +2,9 @@
 #' @description Returns summary statistics for a given distribution.
 #' @param object input distribution class object
 #' @param ... (ignored)
+#' @return \code{summary()} returns a named numeric vector of
+#' distribution-specific summary statistics. \code{expectation()} extracts
+#' its \code{E[x]} element.
 #' @include distribution-class.R
 #' @exportS3Method base::summary
 summary.distribution <- function(object, ...) {
@@ -18,7 +21,8 @@ summary.distribution <- function(object, ...) {
 #' @export
 #' @rdname summary.distribution
 expectation <- function(object, ...) UseMethod("expectation")
-#' @exportS3Method om::expectation
+#' @rdname summary.distribution
+#' @export
 expectation.distribution <- function(object, ...) {
     summary(object)['E[x]']
 }

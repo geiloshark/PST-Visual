@@ -1,5 +1,6 @@
-#' @title Values calculated by the population dynamics function
-#' @description Extracts values generated internally for projection by \code{\link{pdyn}}. 
+#' @title Extract or sample life-history values
+#' @description Retrieve stored projection inputs, or generate the same
+#' per-sample life-history and equilibrium-rate values without a projection.
 #' @note Stored projection values are returned unchanged when present. Otherwise,
 #' life-history parameters are sampled using the object's per-sample seeds and
 #' the same equilibrium-rate calculations as \code{pdyn()}, without running a
@@ -9,6 +10,11 @@
 #' @param use_rmax Whether to use rmax for derived birth rates (default TRUE).
 #' @param object \code{om} class object
 #' @param ... arguments for the generic function definition
+#' @return A tibble with one row per life-history sample and columns
+#' \code{sample}, \code{rmax}, \code{r}, \code{shape}, \code{s}, \code{l},
+#' \code{b}, \code{beq}, \code{bstar}, \code{m}, \code{o}, \code{v}, and
+#' \code{K}. Infeasible birth-rate samples produce a warning and missing values.
+#' The supplied object is not modified.
 #' @export
 #' @importFrom tibble as_tibble
 #' @include pdyn.R

@@ -1,9 +1,10 @@
 #' @title Access or assign phi parameter
 #' @description Access or assign the \eqn{\phi} value used to tune the PST reference point. 
 #' @param object \code{om} class object
-#' @param value numeric value
+#' @param value Single non-negative numeric value.
 #' @param ... arguments for the generic function definition
-#' @param value numeric value
+#' @return \code{phi()} returns the stored numeric tuning parameter.
+#' Replacement returns the modified \code{om} object.
 #' @export
 setGeneric("phi", function(object, ...) standardGeneric("phi"))
 # accessor function

@@ -1,8 +1,12 @@
 #' @title Sample from distribution class object
 #' @description Overwrites the generic \code{sample} function to sample from a \code{distribution} class object.
-#' @param x input distribution class object
-#' @param size sample size
-#' @param replace logical indicating whether values should be sampled with replacement (set to \code{'replace = TRUE'} if \code{size} is greater than the number of values stored in the object). Only used for non-parametric sampling. 
+#' @param x A \code{distribution} object or a numeric vector.
+#' @param size Number of draws; the methods default to 1.
+#' @param replace Whether to sample stored values with replacement.
+#' When \code{size} exceeds the number of stored values, replacement is
+#' forced. For distribution objects, omitted \code{replace} uses sampling
+#' without replacement when possible. Ignored for parametric sampling.
+#' @return A numeric vector of length \code{size}.
 #' @param ... (ignored)
 #' @importFrom logitnorm rlogitnorm
 #' @importFrom cli cli_alert_warning cli_abort
@@ -26,7 +30,7 @@
 #' @export
 sample <- function(x, size, ...) UseMethod("sample")
 #' @rdname sample
-#' @exportS3Method om::sample
+#' @export
 sample.distribution <- function(x, size = 1, replace, ...) {
     
     # if only a single value then
@@ -104,7 +108,7 @@ sample.distribution <- function(x, size = 1, replace, ...) {
     }
 }
 #' @rdname sample
-#' @exportS3Method om::sample
+#' @export
 sample.numeric <- function(x, size = 1, replace = FALSE, ...) {
     
     if (size <= length(x)) {

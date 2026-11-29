@@ -1,7 +1,13 @@
 #' @title Plot function for distribution class
-#' @param x input \code{om} class object
+#' @param x A \code{distribution} object.
 #' @param y not used
-#' @param ... not used
+#' @param ... Additional arguments passed to the density curve.
+#' @description Draw the fitted density and mark its expected value.
+#' When empirical values are stored, add their histogram to the plot.
+#' @return Called for its plotting side effect. With stored values, returns
+#' the histogram result; otherwise returns \code{NULL} invisibly.
+#' @note A supported fitted density is needed to initialise the plotting
+#' region. An unspecified empirical distribution cannot be plotted alone.
 #' @importFrom logitnorm dlogitnorm invlogit
 #' @importFrom RTMB dnorm dgamma
 #' @importFrom stats dunif

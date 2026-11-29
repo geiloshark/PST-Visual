@@ -7,7 +7,9 @@
 #' @param labels character vector of labels per model run
 #' @param ... additional \code{om} class objects
 #' @note Multiple model objects can be supplied, in which case they are over-plotted, using the \code{labels} argument in the legend if supplied. 
-#' @return Returns a \code{ggplot} object that can be displayed or assigned and manipulated using further arguments from the \pkg{ggplot2} package. The plotted dynamics are summarised as the mean and the 75th and 95th percentiles across samples from the input life-history distributions. 
+#' @return A \code{ggplot} object showing the mean and central 75% and
+#' 95% intervals across life-history samples. Each input objective value
+#' is a probability calculated across stochastic iterations.
 #' @importFrom ggplot2 ggplot stat_summary facet_grid aes label_parsed
 #' @importFrom rlang .data
 #' @importFrom dplyr bind_rows left_join

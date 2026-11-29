@@ -2,6 +2,10 @@
 #' @param object \code{array} class object
 #' @param value_to column header for array value
 #' @param dim.names list of dimension names
+#' @description Expand an array to one row per cell, retaining dimension labels.
+#' @return A tibble with one column per dimension and a value column named
+#' by \code{value_to}. Iteration and time columns are coerced to integers.
+#' @export
 #' @importFrom tibble as_tibble
 array2dfr <- function(object, value_to = "value", dim.names = list()) {
     

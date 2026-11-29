@@ -2,7 +2,8 @@
 #' 
 #' @description Calculates shape parameter given assumed depletion at MNPL.
 #' @param object \code{om} class object
-#' @param depletion Assumed depletion of breeding-age individuals at MNPL
+#' @param depletion Assumed depletion of age 1+ individuals at MNPL,
+#' relative to the unfished age 1+ population.
 #' @param stochastic logical value indicating whether stochastic production function should be calculated (defaults to value in \code{object@settings$ref_points})
 #' @param time equilibrium time horizon over which values are calculated (defaults to value in \code{object@settings$ref_points})
 #' @param iterations numeric value indicating number of iterations for when \code{stochastic = TRUE} (defaults to value in \code{settings$ref_points})
@@ -28,6 +29,10 @@
 #' but does not remove the memory required by the stochastic tape itself.
 #' @param value numeric value or vector of length equal to \code{object@samples}
 #' @param ... arguments for the generic function definition
+#' @return With \code{depletion}, returns the updated \code{om} object
+#' containing fitted shape values and target harvest rates.
+#' Without \code{depletion}, returns the stored numeric shape vector.
+#' Replacement assigns supplied shape values and returns the modified object.
 #' @seealso \code{\link{rp}}
 #' @include om-class.R dot-pdyn.R dot-check.R dot-logit.R dot-survivorship.R dot-epsilon.R dot-get_seeds.R dot-get_dim.R
 #' @import RTMB

@@ -1,8 +1,16 @@
 #' @rdname om-class
-#' @param ages a numeric value giving the maximum age or a vector of ages
-#' @param time a numeric value giving the number of time steps or a vector of times
-#' @param harvest_function harvest rate function for use in projection
-#' @param ... optional input arguments with default values: \code{samples = 1}, \code{shape = 1}, \code{phi = 1}
+#' @param ages Required maximum age, or an integer vector of ages starting at zero.
+#' @param time Required number of stored times (a scalar \code{T} becomes
+#' \code{0:(T - 1)}), or an explicit vector of times.
+#' @param harvest_function Harvest rate function with arguments
+#' \code{object}, \code{numbers}, \code{selectivity}, \code{pst}, and \code{i}.
+#' The default uses the sample-specific target harvest rate, or zero if unset.
+#' @param ... Initialisation arguments. \code{samples} must be supplied
+#' explicitly. Optional \code{shape} and \code{phi} default to 1.
+#' @examples
+#' model <- om(ages = 0:20, time = 50, samples = 1)
+#' samples(model)
+#' settings(model)
 #' @include om-class.R
 #' @importFrom methods new
 #{{{
